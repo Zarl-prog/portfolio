@@ -22,7 +22,7 @@ AI-powered tools from Swift roots to web frontiers. Every commit lands on GitHub
 
 ---
 
-*This is the markdown-only version of asim.dev. Visit [asim.dev](https://asim.dev) for the full experience.*`;
+*This is the markdown-only version of asimmm.vercel.app. Visit [asimmm.vercel.app](https://asimmm.vercel.app) for the full experience.*`;
 
   return new Response(markdownContent, {
     status: 200,

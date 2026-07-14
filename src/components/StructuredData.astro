@@ -17,7 +17,7 @@ if (type === "BlogPosting") {
     author: {
       "@type": "Person",
       name: data.author || "Asim",
-      url: "https://asim.dev/about",
+      url: "https://asimmm.vercel.app/about",
     },
     datePublished: data.pubDatetime.toISOString(),
     dateModified: data.modDatetime?.toISOString() || data.pubDatetime.toISOString(),
@@ -26,14 +26,14 @@ if (type === "BlogPosting") {
       name: "Asim",
       logo: {
         "@type": "ImageObject",
-        url: "https://asim.dev/AnimePFPF.jpg",
+        url: "https://asimmm.vercel.app/AnimePFPF.jpg",
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": data.url,
     },
-    image: data.ogImage || "https://asim.dev/AnimePFPF.jpg",
+    image: data.ogImage || "https://asimmm.vercel.app/AnimePFPF.jpg",
     articleSection: data.tags?.[0] || "Technology",
     keywords: data.tags?.join(", ") || "",
     wordCount: data.wordCount,
@@ -44,8 +44,8 @@ if (type === "BlogPosting") {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Asim",
-    url: "https://asim.dev",
-    image: "https://asim.dev/AnimePFPF.jpg",
+    url: "https://asimmm.vercel.app",
+    image: "https://asimmm.vercel.app/AnimePFPF.jpg",
     sameAs: [
       "https://github.com/Zarl-Prog",
       "https://x.com/Asimdevv",
@@ -60,7 +60,7 @@ if (type === "BlogPosting") {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Asim",
-    url: "https://asim.dev",
+    url: "https://asimmm.vercel.app",
     description:
       "AI Engineer | Software Development | Open Source Contributor",
     author: {
@@ -69,7 +69,7 @@ if (type === "BlogPosting") {
     },
     potentialAction: {
       "@type": "SearchAction",
-      target: "https://asim.dev/search?q={search_term_string}",
+      target: "https://asimmm.vercel.app/search?q={search_term_string}",
       "query-input": "required name=search_term_string",
     },
   };

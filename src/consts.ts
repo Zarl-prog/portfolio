@@ -31,9 +31,9 @@ interface Site {
 
 // Site configuration
 export const SITE: Site = {
-  website: "https://asim.dev/",
+  website: "https://asimmm.vercel.app/",
   author: "Asim",
-  profile: "https://asim.dev/about",
+  profile: "https://asimmm.vercel.app/about",
   desc: "AI Engineer | Software Development | Open Source Contributor",
   title: "Asim",
   ogImage: "AnimePFPF.jpg",

@@ -8,9 +8,9 @@
   "redirects": [
     {
       "source": "/:path*.md",
-      "has": [{ "type": "host", "value": "asim.dev" }],
+      "has": [{ "type": "host", "value": "asimmm.vercel.app" }],
       "missing": [{ "type": "header", "key": "accept", "value": "(?i).*text/markdown.*" }],
-      "destination": "https://asim.md/:path*",
+      "destination": "https://asimmm.vercel.app/:path*",
       "permanent": false
     },
     {
