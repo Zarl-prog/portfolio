@@ -34,7 +34,7 @@ export const SITE: Site = {
   website: "https://asim.dev/",
   author: "Asim",
   profile: "https://asim.dev/about",
-  desc: "AI-powered tools from Swift roots to web frontiers. Every commit lands on GitHub for you to fork & remix.",
+  desc: "AI Engineer | Software Development | Open Source Contributor",
   title: "Asim",
   ogImage: "AnimePFPF.jpg",
   lightAndDarkMode: true,

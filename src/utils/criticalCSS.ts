@@ -46,18 +46,17 @@ export const criticalCSS = `
   
   /* Dark mode critical styles */
   :root {
-    --background: 253 253 253;
-    --foreground: 17 24 35;
-    --muted: 246 246 246;
-    --accent: 0 108 172;
-    --accent-dark: 255 107 1;
+    --background: 255 255 255;
+    --foreground: 17 17 17;
+    --muted: 245 245 245;
+    --accent: 0 0 0;
   }
   
   .dark {
-    --background: 18 24 27;
-    --foreground: 253 253 253;
-    --muted: 30 41 49;
-    --accent: 255 107 1;
+    --background: 10 10 10;
+    --foreground: 245 245 245;
+    --muted: 26 26 26;
+    --accent: 255 255 255;
   }
   
   /* Critical color classes */

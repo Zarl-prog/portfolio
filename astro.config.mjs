@@ -14,6 +14,9 @@ import AstroPWA from "@vite-pwa/astro";
 export default defineConfig({
   site: SITE.website,
   trailingSlash: "never",
+  devToolbar: {
+    enabled: false,
+  },
   markdown: {
     remarkPlugins: [
       remarkToc,
@@ -108,9 +111,9 @@ export default defineConfig({
         name: "Asim",
         short_name: "asim",
         description:
-          "AI-powered tools from Swift roots to web frontiers. Everything I build is open source.",
-        theme_color: "#006cac",
-        background_color: "#fdfdfd",
+          "AI Engineer | Software Development | Open Source Contributor",
+        theme_color: "#000000",
+        background_color: "#ffffff",
         display: "standalone",
         orientation: "portrait",
         scope: "/",

@@ -21,48 +21,33 @@ const featuredPosts = posts2025AndLater.filter(({ data }) => data.featured);
 const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
 ---
 
-<Layout description="Peter Steinberger: AI-powered tools from Swift roots to web frontiers. Every commit lands on GitHub for you to fork & remix.">
+<Layout description="AI Engineer | Software Development | Open Source Contributor">
   <StructuredData type="WebSite" data={{}} />
   <StructuredData type="Person" data={{}} />
   <Header />
   <main id="main-content" data-layout="index">
-    <section id="hero" class="pt-6 pb-4">
-      <div class="flex flex-col sm:flex-row items-start gap-4">
-        <a href="/about" class="block mx-auto sm:mx-0 group">
+    <section id="hero" class="pt-16 pb-12">
+      <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-10">
+        <a href="/about" class="block flex-shrink-0 group">
           <img 
-            src="/peter-avatar.jpg" 
-            alt="Peter Steinberger" 
-            class="w-40 h-40 rounded-full object-cover flex-shrink-0 transition-all duration-300 group-hover:scale-105 group-hover:shadow-xl"
+            src="/AnimePFPF.jpg" 
+            alt="Asim" 
+            class="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl object-cover border-2 border-accent transition-all duration-300 group-hover:scale-105 group-hover:shadow-2xl"
           />
         </a>
         <div class="flex-1 text-center sm:text-left">
-          <div class="flex items-center gap-2 justify-center sm:justify-start">
-            <h1 class="my-2 inline-block text-2xl font-bold sm:my-4 sm:text-3xl">
-              Hi, I'm @Asim.
-            </h1>
-            <a
-              target="_blank"
-              href="/rss.xml"
-              class="inline-block"
-              aria-label="rss feed"
-              title="RSS Feed"
-            >
-              <IconRss
-                width={20}
-                height={20}
-                class="scale-125 stroke-accent stroke-3"
-              />
-              <span class="sr-only">RSS Feed</span>
-            </a>
-          </div>
-          <p>
-            AI-powered tools from Swift roots to web frontiers.<br />
-            Every commit lands on GitHub for you to fork & remix.
+          <h1 class="text-4xl sm:text-5xl font-bold tracking-tighter leading-none mb-3">
+            Asim
+          </h1>
+          <p class="text-lg sm:text-xl text-foreground/70 font-medium mb-4">
+            AI Engineer &bull; Software Developer &bull; Open Source
+          </p>
+          <p class="text-foreground/60 max-w-md">
+            Building things that matter. Every commit lands on GitHub.
           </p>
           {
-            // only display if at least one social link is enabled
             SOCIALS.filter((social) => social.active).length > 0 && (
-              <div class="mt-4 flex flex-row items-center justify-center sm:justify-start">
+              <div class="mt-5 flex flex-row items-center justify-center sm:justify-start">
                 <Socials />
               </div>
             )
