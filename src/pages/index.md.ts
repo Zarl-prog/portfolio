@@ -18,7 +18,7 @@ AI-powered tools from Swift roots to web frontiers. Every commit lands on GitHub
 - GitHub: [@Zarl0Prog](https://github.com/Zarl0Prog)
 - LinkedIn: [asimwork](https://linkedin.com/in/asimwork)
 - BlueSky: [asimdev.bsky.social](https://bsky.app/profile/asimdev.bsky.social)
-- Email: asimworks.dev
+- Email: asimworks.dev@gmail.com
 
 ---
 
