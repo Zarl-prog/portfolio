@@ -110,8 +110,7 @@ export default defineConfig({
       manifest: {
         name: "Asim",
         short_name: "asim",
-        description:
-          "AI Engineer | Software Development | Open Source Contributor",
+        description: "AI Engineer | Software Development | Open Source Contributor",
         theme_color: "#000000",
         background_color: "#ffffff",
         display: "standalone",
