@@ -6,7 +6,7 @@ tags: ["react", "canvas", "ai", "project"]
 draft: false
 ---
 
-A few weeks ago I wanted a simple whiteboard app I could sketch flowcharts on. Somewhere along the way that turned into something bigger: a canvas where you can either draw shapes by hand, or just type "draw a login flow with three states" and watch it appear, fully editable. That project became [Mend-Ai](https://github.com/Zarl-prog/Mend-Ai), and you can try the live version at [Mend-Canvas](https://mend-canvas.vercel.app).
+A few weeks ago I wanted a simple whiteboard app I could sketch flowcharts on. Somewhere along the way that turned into something bigger: a canvas where you can either draw shapes by hand, or just type "draw a login flow with three states" and watch it appear, fully editable. That project became [Mend-Ai](https://github.com/Zarl-prog/Mend-Ai), and you can try the live version at [Mend-Draw](https://mend-draw.vercel.app).
 
 Here's what I learned building it.
 
@@ -75,4 +75,4 @@ Since diagrams are just arrays of plain objects, saving them is almost free — 
 
 If I started over, I'd build the shape schema and a small validation layer *before* touching the AI integration — I ended up retrofitting validation after a few bad responses slipped through and broke rendering. Cheap lesson, in hindsight.
 
-If you want to see the whole thing end to end, the [repo](https://github.com/Zarl-prog/Mend-Ai) has setup instructions, or you can just [try it live](https://mend-canvas.vercel.app) — no login needed to play around in manual mode.
+If you want to see the whole thing end to end, the [repo](https://github.com/Zarl-prog/Mend-Ai) has setup instructions, or you can just [try it live](https://mend-draw.vercel.app) — no login needed to play around in manual mode.
