@@ -31,7 +31,7 @@ export const SOCIALS = [
   },
   {
     name: "Mail",
-    href: "mailto:asimworks.dev@gmail.com",
+    href: "https://mail.google.com/mail/?view=cm&fs=1&to=asimworks.dev@gmail.com",
     linkTitle: `Send an email to ${SITE.title}`,
     icon: "mail",
     active: true,
