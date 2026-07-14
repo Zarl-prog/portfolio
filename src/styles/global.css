@@ -29,11 +29,11 @@ html[data-theme="light"] {
 }
 
 html[data-theme="dark"] {
-  --background: #0a0a0a;
+  --background: #1c1c1c;
   --foreground: #f5f5f5;
   --accent: #ffffff;
-  --muted: #1a1a1a;
-  --border: #2a2a2a;
+  --muted: #242424;
+  --border: #2d2d2d;
 }
 
 @theme {
