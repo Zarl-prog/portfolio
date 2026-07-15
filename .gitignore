@@ -16,6 +16,9 @@ pnpm-debug.log*
 .env
 .env.production
 
+# kimchi ai workspace
+.kimchi/
+
 # macOS-specific files
 .DS_Store
 
