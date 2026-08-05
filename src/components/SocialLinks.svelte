@@ -1,8 +1,6 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
-	import { cubicOut } from 'svelte/easing';
 	import { on } from 'svelte/events';
-	import { Tween } from 'svelte/motion';
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 
@@ -24,8 +22,8 @@
 	let contentIndex = $state(0);
 	let direction = $state(0);
 	let renderId = $state(0);
-	let isInstant = false;
 	let copied = $state(false);
+	let leftPx = $state(0);
 
 	let graph = $state<GraphData>();
 	let bluesky = $state<{ avatar?: string; displayName?: string; description?: string }>();
@@ -33,36 +31,26 @@
 
 	const levels = ['bg-accent/10', 'bg-accent/25', 'bg-accent/45', 'bg-accent/70', 'bg-accent'];
 
-	const left = new Tween(0, { duration: 250, easing: cubicOut });
-	const width = new Tween(0, { duration: 250, easing: cubicOut });
-	const height = new Tween(0, { duration: 250, easing: cubicOut });
-
 	const items = [
-		{ label: 'GitHub', url: `https://github.com/${GITHUB_USER}`, icon: githubIcon, content: githubCard },
-		{ label: 'X', url: `https://x.com/${X_HANDLE}`, icon: xIcon, content: xCard },
-		{ label: 'BlueSky', url: `https://bsky.app/profile/${BLUESKY_HANDLE}`, icon: blueskyIcon, content: blueskyCard },
-		{ label: 'LinkedIn', url: `https://linkedin.com/in/${LINKEDIN_ID}`, icon: linkedinIcon, content: linkedinCard },
-		{ label: 'Mail', url: `mailto:${EMAIL}`, icon: mailIcon, content: mailCard },
+		{ label: 'GitHub', url: `https://github.com/${GITHUB_USER}`, width: 'w-[18rem]', icon: githubIcon, content: githubCard },
+		{ label: 'X', url: `https://x.com/${X_HANDLE}`, width: 'w-[15rem]', icon: xIcon, content: xCard },
+		{ label: 'BlueSky', url: `https://bsky.app/profile/${BLUESKY_HANDLE}`, width: 'w-[15rem]', icon: blueskyIcon, content: blueskyCard },
+		{ label: 'LinkedIn', url: `https://linkedin.com/in/${LINKEDIN_ID}`, width: 'w-[15rem]', icon: linkedinIcon, content: linkedinCard },
+		{ label: 'Mail', url: `mailto:${EMAIL}`, width: 'w-[15rem]', icon: mailIcon, content: mailCard },
 	];
 
 	const hover = (index: number): Attachment<HTMLAnchorElement> => (node) => {
 		return on(node, 'pointerenter', (event) => {
 			if (event.pointerType !== 'mouse') return;
 
-			isInstant = !open;
-			open = true;
-			left.set(node.offsetLeft + node.offsetWidth / 2, isInstant ? { duration: 0 } : {});
+			leftPx = node.offsetLeft + node.offsetWidth / 2;
 			renderId += 1;
 
 			const prevContentIndex = contentIndex;
 			contentIndex = index;
 			direction = Math.max(Math.min(contentIndex - prevContentIndex, 1), -1);
+			open = true;
 		});
-	};
-
-	const measure: Attachment<HTMLElement> = (node) => {
-		width.set(node.offsetWidth, isInstant ? { duration: 0 } : {});
-		height.set(node.offsetHeight, isInstant ? { duration: 0 } : {});
 	};
 
 	onMount(() => {
@@ -153,24 +141,20 @@
 	{#if open}
 		<div
 			transition:fade={{ duration: 120 }}
-			class="bg-muted ring-border shadow-foreground/10 absolute bottom-[calc(100%+0.75rem)] z-40 flex translate-x-[-50%] items-end overflow-hidden rounded-xl shadow-2xl ring-1"
-			style:left={left.current + 'px'}
-			style:width={width.current + 'px'}
-			style:height={height.current + 'px'}
+			class="bg-muted ring-border shadow-foreground/10 absolute bottom-[calc(100%+0.75rem)] z-40 -translate-x-1/2 overflow-hidden rounded-xl shadow-2xl ring-1"
+			style:left={leftPx + 'px'}
 		>
 			{#key renderId}
 				<div
-					class="absolute"
-					in:fly={{ x: 200 * direction, duration: 220 }}
-					out:fly={{ x: 200 * -direction, duration: 220 }}
-					{@attach measure}
+					class="{items[contentIndex].width} bg-muted"
+					in:fly={{ x: 160 * direction, duration: 220 }}
+					out:fly={{ x: 160 * -direction, duration: 160 }}
 				>
 					{@render items[contentIndex]?.content()}
 				</div>
 			{/key}
 		</div>
 	{/if}
-	<div class="absolute inset-0 -top-2"></div>
 </div>
 
 {#snippet githubIcon()}
