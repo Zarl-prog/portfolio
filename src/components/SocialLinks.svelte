@@ -19,7 +19,7 @@
 	};
 
 	let open = $state(false);
-	let contentIndex = $state(0);
+	let contentIndex = $state(-1);
 	let direction = $state(0);
 	let renderId = $state(0);
 	let copied = $state(false);
@@ -140,14 +140,14 @@
 
 	{#if open}
 		<div
-			transition:fade={{ duration: 120 }}
-			class="bg-muted ring-border shadow-foreground/10 absolute bottom-[calc(100%+0.75rem)] z-40 -translate-x-1/2 overflow-hidden rounded-xl shadow-2xl ring-1"
+			transition:fade={{ duration: 150 }}
+			class="bg-muted ring-border shadow-foreground/10 absolute bottom-[calc(100%+0.75rem)] z-40 -translate-x-1/2 rounded-xl shadow-2xl ring-1 transition-[left] duration-200 ease-out"
 			style:left={leftPx + 'px'}
 		>
 			{#key renderId}
 				<div
-					class="{items[contentIndex].width} bg-muted"
-					in:fly={{ x: 160 * direction, duration: 220 }}
+					class="{items[contentIndex].width} bg-muted overflow-hidden rounded-xl"
+					in:fly={{ x: 160 * direction, duration: 240 }}
 					out:fly={{ x: 160 * -direction, duration: 160 }}
 				>
 					{@render items[contentIndex]?.content()}
