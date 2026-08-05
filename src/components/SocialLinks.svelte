@@ -2,7 +2,6 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { on } from 'svelte/events';
 	import { onMount } from 'svelte';
-	import { fade, fly } from 'svelte/transition';
 
 	const GITHUB_USER = 'Zarl-Prog';
 	const X_HANDLE = 'Asimdevv';
@@ -20,8 +19,6 @@
 
 	let open = $state(false);
 	let contentIndex = $state(-1);
-	let direction = $state(0);
-	let renderId = $state(0);
 	let copied = $state(false);
 	let leftPx = $state(0);
 
@@ -44,11 +41,7 @@
 			if (event.pointerType !== 'mouse') return;
 
 			leftPx = node.offsetLeft + node.offsetWidth / 2;
-			renderId += 1;
-
-			const prevContentIndex = contentIndex;
 			contentIndex = index;
-			direction = Math.max(Math.min(contentIndex - prevContentIndex, 1), -1);
 			open = true;
 		});
 	};
@@ -140,19 +133,12 @@
 
 	{#if open}
 		<div
-			transition:fade={{ duration: 150 }}
 			class="bg-muted ring-border shadow-foreground/10 absolute bottom-[calc(100%+0.75rem)] z-40 -translate-x-1/2 rounded-xl shadow-2xl ring-1 transition-[left] duration-200 ease-out"
 			style:left={leftPx + 'px'}
 		>
-			{#key renderId}
-				<div
-					class="{items[contentIndex].width} bg-muted overflow-hidden rounded-xl"
-					in:fly={{ x: 160 * direction, duration: 240 }}
-					out:fly={{ x: 160 * -direction, duration: 160 }}
-				>
-					{@render items[contentIndex]?.content()}
-				</div>
-			{/key}
+			<div class="{items[contentIndex].width} bg-muted overflow-hidden rounded-xl">
+				{@render items[contentIndex]?.content()}
+			</div>
 		</div>
 	{/if}
 </div>
