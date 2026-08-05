@@ -3,6 +3,7 @@ import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import react from "@astrojs/react";
+import svelte from "@astrojs/svelte";
 import tailwindcss from "@tailwindcss/vite";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
@@ -104,6 +105,7 @@ export default defineConfig({
       },
     }),
     react(),
+    svelte(),
     AstroPWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "AnimePFPF.jpg"],
