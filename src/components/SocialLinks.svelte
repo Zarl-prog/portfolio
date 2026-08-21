@@ -1,7 +1,10 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
+	import { cubicOut } from 'svelte/easing';
 	import { on } from 'svelte/events';
 	import { onMount } from 'svelte';
+	import { Tween } from 'svelte/motion';
+	import { fade, type TransitionConfig } from 'svelte/transition';
 
 	const GITHUB_USER = 'Zarl-Prog';
 	const X_HANDLE = 'Asimdevv';
@@ -18,32 +21,77 @@
 	};
 
 	let open = $state(false);
-	let contentIndex = $state(-1);
+	let contentIndex = $state(0);
+	let direction = $state(0);
+	let renderId = $state(0);
 	let copied = $state(false);
-	let leftPx = $state(0);
+	let isInstant = true;
+
+	const left = new Tween(0, { duration: 300, easing: cubicOut });
+	const width = new Tween(0, { duration: 300, easing: cubicOut });
+	const height = new Tween(0, { duration: 300, easing: cubicOut });
 
 	let graph = $state<GraphData>();
 	let bluesky = $state<{ avatar?: string; displayName?: string; description?: string }>();
 	let hoveredDay = $state<ContributionDay>();
 
+	// The BlueSky API returns the handle as the display name when none is set.
+	const blueskyName = $derived(
+		bluesky?.displayName && bluesky.displayName !== BLUESKY_HANDLE ? bluesky.displayName : 'Asim',
+	);
+
 	const levels = ['bg-accent/10', 'bg-accent/25', 'bg-accent/45', 'bg-accent/70', 'bg-accent'];
 
 	const items = [
-		{ label: 'GitHub', url: `https://github.com/${GITHUB_USER}`, width: 'w-[18rem]', icon: githubIcon, content: githubCard },
-		{ label: 'X', url: `https://x.com/${X_HANDLE}`, width: 'w-[15rem]', icon: xIcon, content: xCard },
-		{ label: 'BlueSky', url: `https://bsky.app/profile/${BLUESKY_HANDLE}`, width: 'w-[15rem]', icon: blueskyIcon, content: blueskyCard },
-		{ label: 'LinkedIn', url: `https://linkedin.com/in/${LINKEDIN_ID}`, width: 'w-[15rem]', icon: linkedinIcon, content: linkedinCard },
-		{ label: 'Mail', url: `mailto:${EMAIL}`, width: 'w-[15rem]', icon: mailIcon, content: mailCard },
+		{ label: 'GitHub', url: `https://github.com/${GITHUB_USER}`, width: 'w-[19rem]', widthPx: 304, icon: githubIcon, content: githubCard },
+		{ label: 'X', url: `https://x.com/${X_HANDLE}`, width: 'w-[17rem]', widthPx: 272, icon: xIcon, content: xCard },
+		{ label: 'BlueSky', url: `https://bsky.app/profile/${BLUESKY_HANDLE}`, width: 'w-[17rem]', widthPx: 272, icon: blueskyIcon, content: blueskyCard },
+		{ label: 'LinkedIn', url: `https://linkedin.com/in/${LINKEDIN_ID}`, width: 'w-[18rem]', widthPx: 288, icon: linkedinIcon, content: linkedinCard },
+		{ label: 'Mail', url: `mailto:${EMAIL}`, width: 'w-[17rem]', widthPx: 272, icon: mailIcon, content: mailCard },
 	];
 
-	const hover = (index: number): Attachment<HTMLAnchorElement> => (node) => {
-		return on(node, 'pointerenter', (event) => {
+	// Centers the popup on an icon, but clamps that center so the card (using the wider
+	// of the outgoing and incoming widths) stays inside the viewport while it animates.
+	function clampCenter(index: number, node: HTMLAnchorElement) {
+		const center = node.offsetLeft + node.offsetWidth / 2;
+		const host = node.parentElement?.getBoundingClientRect();
+		if (!host) return center;
+
+		const margin = 8;
+		const half = Math.max(items[index].widthPx, width.current) / 2;
+		const min = margin + half - host.left;
+		const max = window.innerWidth - margin - half - host.left;
+
+		return max <= min ? min : Math.min(Math.max(center, min), max);
+	}
+
+	const hover = (index: number): Attachment<HTMLAnchorElement> => (node) =>
+		on(node, 'pointerenter', (event) => {
 			if (event.pointerType !== 'mouse') return;
 
-			leftPx = node.offsetLeft + node.offsetWidth / 2;
-			contentIndex = index;
+			const prevContentIndex = contentIndex;
+			isInstant = !open;
 			open = true;
+			left.set(clampCenter(index, node), isInstant ? { duration: 0 } : {});
+			renderId += 1;
+			contentIndex = index;
+			direction = Math.max(Math.min(index - prevContentIndex, 1), -1);
 		});
+
+	// Keeps the popup sized to whatever the active card actually renders, including the
+	// GitHub graph appearing after it is fetched.
+	const measure: Attachment<HTMLElement> = (node) => {
+		const apply = () => {
+			width.set(node.offsetWidth, isInstant ? { duration: 0 } : {});
+			height.set(node.offsetHeight, isInstant ? { duration: 0 } : {});
+		};
+
+		apply();
+
+		const observer = new ResizeObserver(apply);
+		observer.observe(node);
+
+		return () => observer.disconnect();
 	};
 
 	onMount(() => {
@@ -111,6 +159,35 @@
 			/* ignore */
 		}
 	}
+
+	type FlyWithBlurParams = {
+		delay?: number;
+		duration?: number;
+		easing?: (t: number) => number;
+		x?: number;
+		opacity?: number;
+	};
+
+	// fly-style slide with a short blur, used to swap card content in the direction of travel.
+	function flyWithBlur(
+		node: Element,
+		{ delay = 0, duration = 400, easing = cubicOut, x = 0, opacity = 0 }: FlyWithBlurParams = {},
+	): TransitionConfig {
+		const style = getComputedStyle(node);
+		const targetOpacity = Number.parseFloat(style.opacity);
+		const transform = style.transform === 'none' ? '' : style.transform;
+		const od = targetOpacity * (1 - opacity);
+
+		return {
+			delay,
+			duration,
+			easing,
+			css: (t, u) => `
+				transform: ${transform} translate(${(1 - t) * x}px, 0);
+				opacity: ${targetOpacity - od * u};
+				filter: blur(${u * 2}px);`,
+		};
+	}
 </script>
 
 <div
@@ -118,7 +195,7 @@
 	onmouseleave={() => (open = false)}
 	role="presentation"
 >
-	{#each items as item, index}
+	{#each items as item, index (item.label)}
 		<a
 			class="text-foreground hover:text-accent z-10 p-2 transition-all hover:rotate-6"
 			href={item.url}
@@ -133,14 +210,29 @@
 
 	{#if open}
 		<div
-			class="bg-muted ring-border shadow-foreground/10 absolute bottom-[calc(100%+0.75rem)] z-40 -translate-x-1/2 rounded-xl shadow-2xl ring-1 transition-[left] duration-200 ease-out"
-			style:left={leftPx + 'px'}
+			transition:fade={{ duration: 150 }}
+			class="bg-muted ring-border shadow-foreground/10 absolute bottom-[calc(100%+0.5rem)] z-40 translate-x-[-50%] overflow-hidden rounded-xl shadow-2xl ring-1"
+			style:left={left.current + 'px'}
+			style:width={width.current + 'px'}
+			style:height={height.current + 'px'}
+			role="presentation"
 		>
-			<div class="{items[contentIndex].width} bg-muted overflow-hidden rounded-xl">
-				{@render items[contentIndex]?.content()}
-			</div>
+			{#key renderId}
+				<div
+					class="absolute text-left"
+					in:flyWithBlur={{ x: 200 * direction, duration: 300 }}
+					out:flyWithBlur={{ x: 200 * -direction, duration: 300 }}
+					{@attach measure}
+				>
+					<div class="{items[contentIndex].width} max-w-[calc(100vw-1rem)]">
+						{@render items[contentIndex]?.content()}
+					</div>
+				</div>
+			{/key}
 		</div>
 	{/if}
+	<!-- Pointer bridge: keeps the card open while moving from an icon into it. -->
+	<div class="absolute inset-0 -top-2"></div>
 </div>
 
 {#snippet githubIcon()}
@@ -231,16 +323,16 @@
 
 {#snippet githubCard()}
 	<div class="flex flex-col gap-3 p-3">
-		<div class="flex items-center gap-3">
-			<img
-				src={`https://github.com/${GITHUB_USER}.png`}
-				alt=""
-				class="size-10 rounded-full"
-				loading="lazy"
-			/>
-			<div class="flex flex-col">
-				<span class="font-semibold">{GITHUB_USER}</span>
-				<span class="text-muted text-sm">
+					<div class="flex min-w-0 items-center gap-3">
+				<img
+					src={`https://github.com/${GITHUB_USER}.png`}
+					alt=""
+					class="size-10 shrink-0 rounded-full"
+					loading="lazy"
+				/>
+				<div class="flex min-w-0 flex-col">
+					<span class="truncate font-semibold">{GITHUB_USER}</span>
+				<span class="text-foreground/60 text-sm">
 					{#if graph}
 						{graph.total.toLocaleString()} contributions this year
 					{:else}
@@ -255,9 +347,9 @@
 					class="grid grid-flow-col gap-[2px]"
 					style:grid-template-columns={`repeat(${graph.weeks.length}, minmax(0, 1fr))`}
 				>
-					{#each graph.weeks as week (week)}
+					{#each graph.weeks as week, weekIndex (weekIndex)}
 						<div class="grid gap-[2px]">
-							{#each week as day (day?.date)}
+							{#each week as day, dayIndex (day?.date ?? `pad-${weekIndex}-${dayIndex}`)}
 								{#if day}
 									<div
 										class="aspect-square w-full rounded-[2px] {levels[day.level]}"
@@ -288,74 +380,74 @@
 	<div class="h-16 w-full bg-linear-to-br from-slate-700 via-slate-600 to-slate-800"></div>
 	<div class="-mt-6 p-3">
 		<div class="flex items-center justify-between">
-			<div class="flex items-center gap-3">
+			<div class="flex min-w-0 items-center gap-3">
 				<img
-					src={`https://unavatar.io/x/${X_HANDLE}`}
+					src="/AnimePFPF.jpg"
 					alt=""
-					class="bg-muted ring-border size-12 rounded-full ring-2"
+					class="bg-muted ring-border size-12 shrink-0 rounded-full object-cover ring-2"
 					loading="lazy"
 				/>
-				<div class="flex flex-col">
-					<span class="font-semibold">Asimdevv</span>
-					<span class="text-muted text-sm">@{X_HANDLE}</span>
+				<div class="flex min-w-0 flex-col">
+					<span class="truncate font-semibold">Asimdevv</span>
+					<span class="truncate text-foreground/60 text-sm">@{X_HANDLE}</span>
 				</div>
 			</div>
 			<a
 				href={`https://x.com/${X_HANDLE}`}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="bg-foreground text-background hover:bg-foreground/90 rounded-full px-3 py-1 text-sm transition-colors"
+				class="bg-foreground text-background hover:bg-foreground/90 shrink-0 rounded-full px-3 py-1 text-sm transition-colors"
 			>
 				Follow
 			</a>
 		</div>
-		<span class="text-muted block pt-2 text-sm">AI Engineer · building in public</span>
+		<span class="text-foreground/60 block pt-2 text-sm">AI Engineer · building in public</span>
 	</div>
 {/snippet}
 
 {#snippet blueskyCard()}
 	<div class="flex flex-col gap-3 p-3">
-		<div class="flex items-center justify-between">
-			<div class="flex items-center gap-3">
-				<img
-					src={bluesky?.avatar ?? `https://unavatar.io/bluesky/${BLUESKY_HANDLE}`}
-					alt=""
-					class="size-10 rounded-full"
-					loading="lazy"
-				/>
-				<div class="flex flex-col">
-					<span class="font-semibold">{bluesky?.displayName ?? 'Asim'}</span>
-					<span class="text-muted text-sm">@{BLUESKY_HANDLE}</span>
-				</div>
+		<div class="flex min-w-0 items-center gap-3">
+			<img
+				src={bluesky?.avatar ?? '/AnimePFPF.jpg'}
+				alt=""
+				class="bg-muted size-10 shrink-0 rounded-full object-cover"
+				loading="lazy"
+			/>
+			<div class="flex min-w-0 flex-col">
+				<span class="truncate font-semibold">{blueskyName}</span>
+				<span class="truncate text-foreground/60 text-sm">@{BLUESKY_HANDLE}</span>
 			</div>
+		</div>
+		{#if bluesky?.description}
+			<span class="text-foreground/60 line-clamp-3 text-sm">{bluesky.description}</span>
+		{/if}
+		<div class="flex justify-end">
 			<a
 				href={`https://bsky.app/profile/${BLUESKY_HANDLE}`}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="bg-foreground text-background hover:bg-foreground/90 rounded-full px-3 py-1 text-sm transition-colors"
+				class="bg-foreground text-background hover:bg-foreground/90 shrink-0 rounded-full px-3 py-1 text-sm transition-colors"
 			>
 				Follow
 			</a>
 		</div>
-		{#if bluesky?.description}
-			<span class="text-muted text-sm">{bluesky.description}</span>
-		{/if}
 	</div>
 {/snippet}
 
 {#snippet linkedinCard()}
 	<div class="h-16 w-full bg-linear-to-br from-[#0A66C2] to-[#0a66c280]"></div>
 	<div class="flex flex-col gap-1 p-3">
-		<div class="flex items-center gap-3">
+		<div class="flex min-w-0 items-center gap-3">
 			<img
-				src={`https://unavatar.io/linkedin/${LINKEDIN_ID}`}
+				src="/AnimePFPF.jpg"
 				alt=""
-				class="bg-muted ring-border size-12 rounded-full ring-2"
+				class="bg-muted ring-border size-12 shrink-0 rounded-full object-cover ring-2"
 				loading="lazy"
 			/>
-			<div class="flex flex-col">
-				<span class="font-semibold">Asim</span>
-				<span class="text-muted text-sm">AI Engineer · Developer</span>
+			<div class="flex min-w-0 flex-col">
+				<span class="truncate font-semibold">Asim</span>
+				<span class="truncate text-foreground/60 text-sm">AI Engineer · Developer</span>
 			</div>
 		</div>
 		<div class="flex justify-end pt-2">
@@ -363,7 +455,7 @@
 				href={`https://linkedin.com/in/${LINKEDIN_ID}`}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="bg-[#0A66C2] hover:brightness-110 rounded-full px-3 py-1 text-sm text-white transition-[filter] dark:bg-[#71B7FB] dark:text-black"
+				class="bg-[#0A66C2] hover:brightness-110 shrink-0 rounded-full px-3 py-1 text-sm text-white transition-[filter] dark:bg-[#71B7FB] dark:text-black"
 			>
 				Connect
 			</a>
@@ -386,7 +478,7 @@
 		</div>
 		<a
 			href={`mailto:${EMAIL}`}
-			class="text-muted text-center text-sm hover:text-accent"
+			class="text-foreground/60 text-center text-sm hover:text-accent"
 		>
 			or compose an email
 		</a>
