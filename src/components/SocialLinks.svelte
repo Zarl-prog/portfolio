@@ -436,19 +436,16 @@
 {/snippet}
 
 {#snippet linkedinCard()}
-	<div class="h-16 w-full bg-linear-to-br from-[#0A66C2] to-[#0a66c280]"></div>
-	<div class="flex flex-col gap-1 p-3">
-		<div class="flex min-w-0 items-center gap-3">
-			<img
-				src="/AnimePFPF.jpg"
-				alt=""
-				class="bg-muted ring-border size-12 shrink-0 rounded-full object-cover ring-2"
-				loading="lazy"
-			/>
-			<div class="flex min-w-0 flex-col">
-				<span class="truncate font-semibold">Asim</span>
-				<span class="truncate text-foreground/60 text-sm">AI Engineer · Developer</span>
-			</div>
+	<div class="relative">
+		<div class="h-16 w-full bg-linear-to-br from-[#0A66C2] to-[#0a66c280]"></div>
+		<div class="bg-muted absolute top-16 left-3 -translate-y-1/2 rounded-full p-0.5">
+			<img src="/AnimePFPF.jpg" alt="" class="size-14 rounded-full object-cover" loading="lazy" />
+		</div>
+	</div>
+	<div class="flex flex-col gap-1 p-3 pt-8">
+		<div class="flex min-w-0 flex-col">
+			<span class="truncate font-semibold">Asim</span>
+			<span class="truncate text-foreground/60 text-sm">AI Engineer · Developer</span>
 		</div>
 		<div class="flex justify-end pt-2">
 			<a
