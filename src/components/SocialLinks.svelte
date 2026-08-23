@@ -435,6 +435,25 @@
 	</div>
 {/snippet}
 
+{#snippet verifiedBadge(color: string)}
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		class="size-[1em] shrink-0 -translate-y-px {color}"
+		aria-label="Verified"
+		role="img"
+	>
+		<path
+			d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
+		/>
+		<path d="m9 12 2 2 4-4" />
+	</svg>
+{/snippet}
+
 {#snippet linkedinCard()}
 	<div class="relative">
 		<div class="h-16 w-full bg-linear-to-br from-[#0A66C2] to-[#0a66c280]"></div>
@@ -443,16 +462,19 @@
 		</div>
 	</div>
 	<div class="flex flex-col gap-1 p-3 pt-8">
-		<div class="flex min-w-0 flex-col">
-			<span class="truncate font-semibold">Asim</span>
-			<span class="truncate text-foreground/60 text-sm">AI Engineer · Developer</span>
-		</div>
-		<div class="flex justify-end pt-2">
+		<div class="flex min-w-0 items-start justify-between gap-3">
+			<div class="flex min-w-0 flex-col">
+				<span class="flex min-w-0 items-center gap-1 font-semibold">
+					<span class="truncate">Asim</span>
+					{@render verifiedBadge('text-foreground/50')}
+				</span>
+				<span class="truncate text-foreground/60 text-sm">AI Engineer · Developer</span>
+			</div>
 			<a
 				href={`https://linkedin.com/in/${LINKEDIN_ID}`}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="bg-[#0A66C2] hover:brightness-110 shrink-0 rounded-full px-3 py-1 text-sm text-white transition-[filter] dark:bg-[#71B7FB] dark:text-black"
+				class="bg-[#0A66C2] hover:brightness-110 dark:bg-[#71B7FB] dark:text-black shrink-0 rounded-full px-3 py-1 text-sm text-white transition-[filter]"
 			>
 				Connect
 			</a>
