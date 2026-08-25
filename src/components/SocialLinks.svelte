@@ -386,7 +386,10 @@
 	<div class="flex flex-col p-3 pt-9">
 		<div class="flex min-w-0 items-start justify-between gap-3">
 			<div class="flex min-w-0 flex-col">
-				<span class="truncate font-semibold">Asimdevv</span>
+				<span class="flex min-w-0 items-center gap-1 font-semibold">
+					<span class="truncate">Asim</span>
+					{@render verifiedBadge('text-[#1d9bf0]')}
+				</span>
 				<span class="truncate text-foreground/60 text-sm">@{X_HANDLE}</span>
 			</div>
 			<a
