@@ -378,7 +378,7 @@
 
 {#snippet xCard()}
 	<div class="relative">
-		<div class="h-24 w-full bg-linear-to-br from-slate-700 via-slate-600 to-slate-800"></div>
+		<div class="h-24 w-full bg-linear-to-br from-[#334155] via-[#1e293b] to-[#0f172a]"></div>
 		<div class="bg-muted absolute top-24 left-3 -translate-y-1/2 rounded-full p-0.5">
 			<img src="/AnimePFPF.jpg" alt="" class="size-14 rounded-full object-cover" loading="lazy" />
 		</div>
