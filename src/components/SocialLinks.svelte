@@ -468,7 +468,7 @@
 					<span class="truncate">Asim</span>
 					{@render verifiedBadge('text-foreground/50')}
 				</span>
-				<span class="truncate text-foreground/60 text-sm">AI Engineer · Developer</span>
+				<span class="text-foreground/60 text-sm leading-snug">AI Engineer · Developer</span>
 			</div>
 			<a
 				href={`https://linkedin.com/in/${LINKEDIN_ID}`}
