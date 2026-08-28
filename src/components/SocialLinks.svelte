@@ -378,9 +378,9 @@
 
 {#snippet xCard()}
 	<div class="relative">
-		<div class="h-24 w-full bg-linear-to-br from-[#334155] via-[#1e293b] to-[#0f172a]"></div>
+		<img src="/x-banner.webp" alt="" class="h-24 w-full object-cover" loading="lazy" />
 		<div class="bg-muted absolute top-24 left-3 -translate-y-1/2 rounded-full p-0.5">
-			<img src="/AnimePFPF.jpg" alt="" class="size-14 rounded-full object-cover" loading="lazy" />
+			<img src="/profile.webp" alt="" class="size-14 rounded-full object-cover" loading="lazy" />
 		</div>
 	</div>
 	<div class="flex flex-col p-3 pt-9">
