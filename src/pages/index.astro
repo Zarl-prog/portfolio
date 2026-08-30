@@ -6,6 +6,7 @@ import Card from "@/components/Card.astro";
 import Footer from "@/components/Footer.astro";
 import Hr from "@/components/Hr.astro";
 import LinkButton from "@/components/LinkButton.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
 import SocialLinks from "@/components/SocialLinks.svelte";
 import StructuredData from "@/components/StructuredData.astro";
 import { SITE, SOCIALS } from "@/config";
@@ -24,7 +25,7 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
   <StructuredData type="WebSite" data={{}} />
   <StructuredData type="Person" data={{}} />
   <main id="main-content" data-layout="index">
-    <section id="hero" class="pt-16 pb-6">
+    <section id="hero" class="pt-10 pb-8">
       <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-10">
         <a href="/about" class="block flex-shrink-0 group">
           <img 
@@ -39,7 +40,7 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
               aria-hidden="true"
               class="hero-dither pointer-events-none absolute inset-0 -z-10"
             ></span>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-none mb-4">
+            <h1 class="font-heading text-3xl leading-none font-normal tracking-tight mb-4 sm:text-4xl">
               Hi! I'm @Asim.
             </h1>
             <p class="text-foreground/60 max-w-md">
@@ -63,8 +64,8 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
     {
       featuredPosts.length > 0 && (
         <>
-          <section id="featured" class="pt-6 pb-6">
-            <h2 class="text-2xl font-semibold tracking-wide">Featured</h2>
+          <section id="featured" class="pt-2 pb-8">
+            <SectionHeading title="Featured" count={featuredPosts.length} />
             <ul>
               {featuredPosts.map((data) => (
                 <Card variant="h3" {...data} showImage={false} />
@@ -78,7 +79,8 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
 
     {
       recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-6 pb-6">
+        <section id="recent-posts" class="pt-2 pb-8">
+          <SectionHeading title="Recent" count={recentPosts.length} />
           <ul>
             {recentPosts.map(
               (data, index) =>
@@ -89,7 +91,7 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
       )
     }
 
-    <div class="my-8 text-center">
+    <div class="py-8 text-center">
       <LinkButton href="/posts/">
         All Posts
         <IconArrowRight class="inline-block" />
