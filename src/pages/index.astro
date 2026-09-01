@@ -4,7 +4,6 @@ import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import IconRss from "@/assets/icons/IconRss.svg";
 import Card from "@/components/Card.astro";
 import Footer from "@/components/Footer.astro";
-import Header from "@/components/Header.astro";
 import Hr from "@/components/Hr.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import SocialLinks from "@/components/SocialLinks.svelte";
@@ -24,7 +23,6 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
 <Layout description="AI Engineer building practical tools from Swift to web">
   <StructuredData type="WebSite" data={{}} />
   <StructuredData type="Person" data={{}} />
-  <Header />
   <main id="main-content" data-layout="index">
     <section id="hero" class="pt-16 pb-6">
       <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-10">
@@ -36,13 +34,19 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
           />
         </a>
         <div class="flex-1 text-center sm:text-left">
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-none mb-4">
-            Hi! I'm @Asim.
-          </h1>
-          <p class="text-foreground/60 max-w-md">
-            Building AI-powered tools and pushing them to production. 
-            Every repo is a new experiment.
-          </p>
+          <div class="relative isolate py-3">
+            <span
+              aria-hidden="true"
+              class="hero-dither pointer-events-none absolute inset-0 -z-10"
+            ></span>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-none mb-4">
+              Hi! I'm @Asim.
+            </h1>
+            <p class="text-foreground/60 max-w-md">
+              Building AI-powered tools and pushing them to production.
+              Every repo is a new experiment.
+            </p>
+          </div>
           {
             SOCIALS.filter((social) => social.active).length > 0 && (
               <div class="mt-5 flex flex-row items-center justify-center sm:justify-start">
@@ -104,3 +108,103 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
     }
   });
 </script>
+
+<style>
+  /* Dither texture behind the name + intro.
+     Coarse dots sit at the top and the grain thins out towards the bottom,
+     so it reads like a halftone fade instead of a flat dotted panel. */
+  .hero-dither {
+    color: var(--foreground);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .hero-dither::before,
+  .hero-dither::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  /* coarse grain, strongest at the top */
+  .hero-dither::before {
+    background-image:
+      radial-gradient(circle, currentColor 1.1px, transparent 1.25px),
+      radial-gradient(circle, currentColor 1.1px, transparent 1.25px);
+    background-size:
+      8px 8px,
+      8px 8px;
+    background-position:
+      0 0,
+      4px 4px;
+    opacity: 0.18;
+    -webkit-mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 14px,
+        #000 28%,
+        rgb(0 0 0 / 0.42) 52%,
+        transparent 74%
+      ),
+      linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%);
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 14px,
+        #000 28%,
+        rgb(0 0 0 / 0.42) 52%,
+        transparent 74%
+      ),
+      linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  /* fine grain, carries the fade through the intro to the bottom */
+  .hero-dither::after {
+    background-image:
+      radial-gradient(circle, currentColor 0.9px, transparent 1px),
+      radial-gradient(circle, currentColor 0.9px, transparent 1px);
+    background-size:
+      4px 4px,
+      4px 4px;
+    background-position:
+      0 0,
+      2px 2px;
+    opacity: 0.3;
+    -webkit-mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 14px,
+        #000 50%,
+        rgb(0 0 0 / 0.52) 74%,
+        transparent 96%
+      ),
+      linear-gradient(to right, transparent 0, #000 20%, #000 80%, transparent 100%);
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 14px,
+        #000 50%,
+        rgb(0 0 0 / 0.52) 74%,
+        transparent 96%
+      ),
+      linear-gradient(to right, transparent 0, #000 20%, #000 80%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  html[data-theme="light"] .hero-dither::before {
+    opacity: 0.14;
+  }
+
+  html[data-theme="light"] .hero-dither::after {
+    opacity: 0.18;
+  }
+</style>
