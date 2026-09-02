@@ -3,6 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import { SITE } from "@/config";
 import "@/styles/global.css";
 import Analytics from "@/components/Analytics.astro";
+import Frame from "@/layouts/Frame.astro";
 
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 
@@ -146,7 +147,16 @@ const structuredData = {
     <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
   </head>
   <body>
-    <slot />
+    <a
+      id="skip-to-content"
+      href="#main-content"
+      class="absolute -top-full left-16 z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4"
+    >
+      Skip to content
+    </a>
+    <Frame>
+      <slot />
+    </Frame>
     <Analytics />
   </body>
 </html>

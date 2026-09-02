@@ -1,0 +1,24 @@
+---
+export interface Props {
+  title: string;
+  count?: number | string;
+  as?: "h1" | "h2";
+  class?: string;
+}
+
+const { title, count, as: Tag = "h2", class: className } = Astro.props;
+---
+
+<div class:list={["relative flex items-baseline justify-between gap-4 py-3", className]}>
+  <span aria-hidden="true" class="rule-edge top-0"></span>
+  <span aria-hidden="true" class="rule-edge bottom-0"></span>
+  <Tag class="font-heading relative z-10 text-2xl leading-none font-normal md:text-3xl">
+    {title}
+  </Tag>
+  {
+    count !== undefined && (
+      <span class="relative z-10 text-xs text-foreground/45">{count}</span>
+    )
+  }
+  <slot />
+</div>

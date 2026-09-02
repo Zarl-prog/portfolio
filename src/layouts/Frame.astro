@@ -1,0 +1,46 @@
+---
+export interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["relative mx-auto flex min-h-svh w-full max-w-4xl flex-col", className]}>
+  <div
+    aria-hidden="true"
+    class="frame-hatch relative left-1/2 h-10 w-screen shrink-0 -translate-x-1/2 border-b border-border md:h-16"
+  ></div>
+
+  <div class="relative flex w-full flex-1 flex-col border-x border-border">
+    <span
+      aria-hidden="true"
+      class="frame-ruler pointer-events-none absolute inset-y-0 left-0 w-2.5 border-r border-border md:w-4"
+    ></span>
+    <span
+      aria-hidden="true"
+      class="frame-ruler pointer-events-none absolute inset-y-0 right-0 w-2.5 border-l border-border md:w-4"
+    ></span>
+    <slot />
+  </div>
+
+  <div
+    aria-hidden="true"
+    class="frame-hatch relative left-1/2 h-10 w-screen shrink-0 -translate-x-1/2 border-t border-border md:h-16"
+  ></div>
+</div>
+
+<style>
+  .frame-hatch,
+  .frame-ruler {
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--border) 0 1px,
+      transparent 1px 7px
+    );
+  }
+
+  .frame-ruler {
+    opacity: 0.7;
+  }
+</style>
