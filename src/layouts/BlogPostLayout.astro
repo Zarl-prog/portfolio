@@ -3,7 +3,6 @@ import type { CollectionEntry } from "astro:content";
 import { SITE } from "@/config";
 import Footer from "../components/Footer.astro";
 import FormattedDate from "../components/FormattedDate.astro";
-import Header from "../components/Header.astro";
 
 import Layout from "./Layout.astro";
 
@@ -26,7 +25,6 @@ const canonicalURL = new URL(canonicalPath, Astro.site).toString();
 	  canonicalURL={canonicalURL}
 	  scrollSmooth={true}
 >
-  <Header />
 
   <!-- Back Button -->
   {
@@ -60,10 +58,10 @@ const canonicalURL = new URL(canonicalPath, Astro.site).toString();
   <!-- Main Content -->
   <main
     id="main-content"
-    class="mx-auto w-full max-w-3xl px-4 pb-12 mt-8"
+    class="mx-auto w-full px-6 pb-12 mt-8 md:px-10"
     data-pagefind-body
   >
-    <h1 class="inline-block text-2xl font-bold text-accent sm:text-3xl">
+    <h1 class="font-heading inline-block text-3xl font-normal sm:text-4xl">
       {title}
     </h1>
     <div class="flex items-center justify-between gap-4">
