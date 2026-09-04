@@ -117,10 +117,6 @@ html[data-theme="dark"] {
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  section,
-  footer {
-    @apply mx-auto w-full px-6 md:px-10;
-  }
 }
 
 .active-nav {
