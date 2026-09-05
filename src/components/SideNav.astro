@@ -1,0 +1,92 @@
+---
+import { SITE } from "@/config";
+
+const { pathname } = Astro.url;
+
+const currentPath =
+  pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
+
+const isActive = (path: string) => {
+  const currentPathArray = currentPath.split("/").filter((p) => p.trim());
+  const pathArray = path.split("/").filter((p) => p.trim());
+
+  return currentPath === path || currentPathArray[0] === pathArray[0];
+};
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/posts", label: "Posts" },
+  { href: "/about", label: "About" },
+  ...(SITE.showArchives ? [{ href: "/archives", label: "Archives" }] : []),
+  { href: "/search", label: "Search" },
+];
+---
+
+<nav
+  aria-label="Site"
+  class="side-nav fixed top-1/2 left-0 z-40 hidden -translate-y-1/2 lg:block"
+>
+  <ul class="flex flex-col items-start gap-0.5 py-2 pl-4">
+    {
+      links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            aria-current={isActive(link.href) ? "page" : undefined}
+            class:list={[
+              "side-link relative flex items-center py-1.5 text-xs tracking-[0.2em] uppercase",
+              { "is-active": isActive(link.href) },
+            ]}
+          >
+            <span aria-hidden="true" class="side-link__line"></span>
+            <span class="side-link__label">{link.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .side-link__line {
+    display: block;
+    width: 1.125rem;
+    height: 1px;
+    background-color: var(--border);
+    transition:
+      width 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .side-link__label {
+    position: absolute;
+    top: 50%;
+    left: 2.75rem;
+    padding: 0.125rem 0.5rem;
+    background-color: var(--background);
+    color: var(--foreground);
+    opacity: 0;
+    transform: translate(-0.25rem, -50%);
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s ease;
+  }
+
+  .side-nav:hover .side-link__line,
+  .side-nav:focus-within .side-link__line {
+    width: 2rem;
+  }
+
+  .side-nav:hover .side-link__label,
+  .side-nav:focus-within .side-link__label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  .side-link:hover .side-link__line,
+  .side-link.is-active .side-link__line {
+    width: 2.5rem;
+    background-color: var(--accent);
+  }
+</style>

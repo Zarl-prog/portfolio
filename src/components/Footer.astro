@@ -33,29 +33,28 @@ const links = [
 ---
 
 <footer class:list={["w-full", { "mt-auto": !noMarginTop }]}>
-  <Hr noPadding />
-  <nav
-    aria-label="Site"
-    class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 py-6 text-sm sm:justify-between sm:py-4"
-  >
-    <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
-      {
-        links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              class:list={[
-                "font-medium transition-colors hover:text-accent",
-                { "active-nav": isActive(link.href) },
-              ]}
-              aria-current={isActive(link.href) ? "page" : undefined}
-            >
-              {link.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+  <Hr />
+  <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 py-6 text-sm sm:justify-between sm:py-4 lg:justify-end">
+    <nav aria-label="Site" class="lg:hidden">
+      <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class:list={[
+                  "font-medium transition-colors hover:text-accent",
+                  { "active-nav": isActive(link.href) },
+                ]}
+                aria-current={isActive(link.href) ? "page" : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
     {
       SITE.lightAndDarkMode && (
         <button
@@ -70,7 +69,7 @@ const links = [
         </button>
       )
     }
-  </nav>
+  </div>
   <div
     class="flex flex-col items-center justify-between py-6 sm:flex-row-reverse sm:py-4"
   >
