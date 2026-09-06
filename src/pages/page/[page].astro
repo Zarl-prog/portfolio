@@ -2,6 +2,7 @@
 	import { getCollection } from "astro:content";
 	import type { GetStaticPathsOptions } from "astro";
 	import FormattedDate from "../../components/FormattedDate.astro";
+	import SectionHeading from "../../components/SectionHeading.astro";
 	import { SITE } from "../../consts";
 	import Layout from "../../layouts/Layout.astro";
 
@@ -35,8 +36,8 @@ const { data: posts, currentPage, lastPage } = page;
 ---
 
 <Layout title={`Page ${currentPage} | ${SITE.title}`} description={SITE.desc}>
-  <section class="py-8">
-    <h1 class="font-heading text-4xl font-normal tracking-tight mb-10">Latest Posts</h1>
+  <main id="main-content" class="py-8">
+    <SectionHeading as="h1" title="Latest Posts" class="mb-10" />
 
     <div class="space-y-12">
       {
@@ -107,5 +108,5 @@ const { data: posts, currentPage, lastPage } = page;
         )
       }
     </div>
-  </section>
+  </main>
 </Layout>

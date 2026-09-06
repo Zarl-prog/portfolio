@@ -1,5 +1,6 @@
 ---
 import Footer from "@/components/Footer.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
 import { SITE } from "@/config";
 import Layout from "./Layout.astro";
 
@@ -14,9 +15,9 @@ const { frontmatter } = Astro.props;
 ---
 
 <Layout title={`${SITE.title}`} description={frontmatter.description}>
-  <main id="main-content" class="mx-auto w-full px-6 pb-12 md:px-10">
-    <section id="about" class="prose mb-28 mt-8 max-w-3xl px-0 prose-img:border-0">
-      <h1 class="font-heading text-3xl font-normal tracking-wider sm:text-4xl">{frontmatter.title}</h1>
+  <main id="main-content" class="w-full pb-12">
+    <SectionHeading as="h1" title={frontmatter.title} class="mt-8" />
+    <section id="about" class="prose mt-8 mb-28 max-w-3xl prose-img:border-0">
       <slot />
     </section>
   </main>

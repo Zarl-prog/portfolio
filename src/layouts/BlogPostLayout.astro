@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { SITE } from "@/config";
 import Footer from "../components/Footer.astro";
 import FormattedDate from "../components/FormattedDate.astro";
+import SectionHeading from "../components/SectionHeading.astro";
 
 import Layout from "./Layout.astro";
 
@@ -58,12 +59,10 @@ const canonicalURL = new URL(canonicalPath, Astro.site).toString();
   <!-- Main Content -->
   <main
     id="main-content"
-    class="mx-auto w-full px-6 pb-12 mt-8 md:px-10"
+    class="w-full pb-12 mt-8"
     data-pagefind-body
   >
-    <h1 class="font-heading inline-block text-3xl font-normal sm:text-4xl">
-      {title}
-    </h1>
+    <SectionHeading as="h1" title={title} />
     <div class="flex items-center justify-between gap-4">
       <div class="flex items-end space-x-2 opacity-80 my-2">
         <svg
