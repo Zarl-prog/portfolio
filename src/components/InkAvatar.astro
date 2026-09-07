@@ -1,0 +1,361 @@
+---
+export interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["ink-avatar relative bg-muted", className]}>
+  <img
+    src="/profile/orig.jpg"
+    alt="Asim"
+    class="absolute inset-0 h-full w-full object-cover"
+  />
+  <canvas
+    data-ink-avatar
+    aria-hidden="true"
+    class="ink-canvas absolute inset-0 h-full w-full"
+  ></canvas>
+</div>
+
+<style>
+  .ink-avatar {
+    overflow: hidden;
+  }
+
+  /* The still portrait stays visible until WebGL has drawn its first frame. */
+  .ink-canvas {
+    opacity: 0;
+    touch-action: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .ink-canvas.on {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const SIZE = 900;
+  const instances = [];
+  let pointerBound = false;
+
+  const VS =
+    "attribute vec2 a; varying vec2 vUv; void main(){ vUv=vec2(a.x*0.5+0.5, 0.5-a.y*0.5); gl_Position=vec4(a,0.0,1.0); }";
+
+  const FS = [
+    "#ifdef GL_FRAGMENT_PRECISION_HIGH",
+    "precision highp float;",
+    "#else",
+    "precision mediump float;",
+    "#endif",
+    "varying vec2 vUv;",
+    "uniform sampler2D uBase, uOrig, uMask;",
+    "uniform vec2 uLook;",
+    "uniform float uTime, uHairX, uHairY, uHop, uBrow, uSmile, uBlinkL, uBlinkR;",
+    "uniform vec4 uAL, uAR;",
+    "uniform vec2 uBL, uBR;",
+    "uniform vec3 uUL, uLL, uUR, uLR;",
+    "const float PX = 1.0/900.0;",
+    "float g2(vec2 p, vec2 c, vec2 s){ vec2 d=(p-c)/s; return exp(-dot(d,d)); }",
+    /* blink: the lid comes down over the opening and ends in a drawn lash line */
+    "vec3 lid(vec3 col, vec2 q, vec4 a, vec3 U, vec3 L, float blink, float open){",
+    "  float t=(q.x-a.x)/a.y;",
+    "  float u=U.x+U.y*t+U.z*t*t;",
+    "  float l=L.x+L.y*t+L.z*t*t;",
+    "  float ye=u+blink*(l-u);",
+    "  vec2 sp=vec2(a.x,U.x-17.0*PX);",
+    "  vec3 skin=vec3(0.0);",
+    "  for(int i=-3;i<=3;i++){ skin+=texture2D(uBase,sp+vec2(float(i)*10.0*PX,0.0)).rgb; }",
+    "  skin/=7.0;",
+    "  skin*=mix(0.82,1.08,clamp((q.y-u)/max(l-u,1e-3),0.0,1.0));",
+    "  float fillA=open*(1.0-smoothstep(ye-1.0*PX,ye+1.0*PX,q.y))*step(0.001,blink);",
+    "  col=mix(col,skin,fillA);",
+    "  float th=(1.0-pow(min(abs(t),1.0),2.4))*4.4*PX;",
+    "  float ln=(1.0-smoothstep(th*0.5,th*0.5+1.2*PX,abs(q.y-ye)))*smoothstep(0.08,0.25,blink)*(1.0-smoothstep(0.92,1.06,abs(t)));",
+    "  return mix(col,vec3(0.05),ln);",
+    "}",
+    "vec3 irisPass(vec3 col, vec2 q, vec4 a, vec2 b, float open, vec2 shift){",
+    "  vec2 c=a.zw+shift; vec2 d=q-c;",
+    "  float disc=1.0-smoothstep(b.x-1.5*PX, b.x+0.5*PX, length(d));",
+    "  vec2 sp=a.zw+vec2(d.x, max(d.y,-b.y));",
+    "  vec3 sprite=texture2D(uOrig,sp).rgb;",
+    "  return mix(col,sprite,disc*open);",
+    "}",
+    "void main(){",
+    "  vec2 q=vUv;",
+    /* head turn around the neck */
+    "  float headW=1.0-smoothstep(0.66,0.82,q.y);",
+    "  float ang=uLook.x*0.04*headW;",
+    "  vec2 pv=vec2(0.50,0.82); vec2 d=q-pv; float cs=cos(ang), sn=sin(ang);",
+    "  q=pv+vec2(cs*d.x+sn*d.y, -sn*d.x+cs*d.y);",
+    "  q.x-=uLook.x*0.006*headW; q.y-=uLook.y*0.009*headW; q.y+=uHop*PX*headW;",
+    /* features slide a little more than the outline, which reads as a turn */
+    "  float gf=g2(q,vec2(0.49,0.55),vec2(0.20,0.24));",
+    "  q.x-=uLook.x*0.014*gf; q.y-=uLook.y*0.009*gf;",
+    /* hair */
+    "  float hm=texture2D(uMask,q).b;",
+    "  float hw=hm*mix(0.4,1.0,smoothstep(0.48,0.12,q.y));",
+    "  float wave=sin(uTime*2.3+q.y*55.0+q.x*17.0)*1.1*smoothstep(0.5,0.1,q.y);",
+    "  q.x-=hw*(uHairX+wave)*PX; q.y+=hw*uHairY*PX;",
+    /* brows and smile */
+    "  q.y+=uBrow*PX*(g2(q,vec2(0.347,0.391),vec2(0.085,0.028))+g2(q,vec2(0.589,0.358),vec2(0.085,0.028)));",
+    "  float mcl=g2(q,vec2(0.398,0.664),vec2(0.05,0.04)); float mcr=g2(q,vec2(0.583,0.644),vec2(0.05,0.04));",
+    "  q.y+=uSmile*9.0*PX*(mcl+mcr); q.x+=uSmile*5.0*PX*(mcl-mcr);",
+    /* eyes */
+    "  vec3 col=texture2D(uBase,q).rgb;",
+    "  vec3 m=texture2D(uMask,q).rgb;",
+    "  vec2 sh=uLook*vec2(14.0,5.0)*PX;",
+    "  col=irisPass(col,q,uAL,uBL,m.r,sh);",
+    "  col=irisPass(col,q,uAR,uBR,m.g,sh);",
+    "  col=lid(col,q,uAL,uUL,uLL,uBlinkL,m.r);",
+    "  col=lid(col,q,uAR,uUR,uLR,uBlinkR,m.g);",
+    "  gl_FragColor=vec4(col,1.0);",
+    "}",
+  ].join("\n");
+
+  /* measured from the artwork, in image pixels */
+  const EYE = {
+    L: {
+      ex: 327.5,
+      hw: 47.5,
+      ic: [323.3, 398.9],
+      r: 22.7,
+      U: [386.76, 5.26, 20.44],
+      Lw: [420.68, -7.42, -7.5],
+    },
+    R: {
+      ex: 534.0,
+      hw: 46.0,
+      ic: [538.2, 378.3],
+      r: 24.1,
+      U: [356.58, -14.92, 33.76],
+      Lw: [398.2, -3.44, -15.52],
+    },
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function shader(gl, type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+
+  function createInkAvatar(cv) {
+    const gl = cv.getContext("webgl", { antialias: false, alpha: false });
+    if (!gl) return null;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, shader(gl, gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, shader(gl, gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "a");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const U = {};
+    [
+      "uBase",
+      "uOrig",
+      "uMask",
+      "uLook",
+      "uTime",
+      "uHairX",
+      "uHairY",
+      "uHop",
+      "uBrow",
+      "uSmile",
+      "uBlinkL",
+      "uBlinkR",
+      "uAL",
+      "uAR",
+      "uBL",
+      "uBR",
+      "uUL",
+      "uLL",
+      "uUR",
+      "uLR",
+    ].forEach((n) => {
+      U[n] = gl.getUniformLocation(prog, n);
+    });
+
+    const n3 = (a) => [a[0] / SIZE, a[1] / SIZE, a[2] / SIZE];
+    gl.uniform4f(U.uAL, EYE.L.ex / SIZE, EYE.L.hw / SIZE, EYE.L.ic[0] / SIZE, EYE.L.ic[1] / SIZE);
+    gl.uniform4f(U.uAR, EYE.R.ex / SIZE, EYE.R.hw / SIZE, EYE.R.ic[0] / SIZE, EYE.R.ic[1] / SIZE);
+    /* iris radius, and how far the visible iris top sits above its centre */
+    gl.uniform2f(U.uBL, EYE.L.r / SIZE, (EYE.L.ic[1] - EYE.L.U[0]) / SIZE);
+    gl.uniform2f(U.uBR, EYE.R.r / SIZE, (EYE.R.ic[1] - EYE.R.U[0]) / SIZE);
+    gl.uniform3fv(U.uUL, n3(EYE.L.U));
+    gl.uniform3fv(U.uLL, n3(EYE.L.Lw));
+    gl.uniform3fv(U.uUR, n3(EYE.R.U));
+    gl.uniform3fv(U.uLR, n3(EYE.R.Lw));
+    /* the hero portrait has a fixed, calm expression */
+    gl.uniform1f(U.uBrow, 0);
+    gl.uniform1f(U.uSmile, 0);
+
+    function load(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function makeTexture(img, unit) {
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+
+    /* state */
+    let tx = 0,
+      ty = 0,
+      lx = 0,
+      ly = 0,
+      lagX = 0,
+      lastMove = -1e5,
+      last = 0;
+    let blinkAt = -1e4;
+    let hb = 0,
+      hv = 0,
+      inHairZone = false;
+
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const px = Math.round(clamp(cv.clientWidth * dpr, 120, 1000));
+      if (cv.width !== px) {
+        cv.width = px;
+        cv.height = px;
+      }
+      gl.viewport(0, 0, cv.width, cv.height);
+    }
+
+    function startBlink() {
+      blinkAt = performance.now();
+    }
+
+    (function scheduleBlink() {
+      setTimeout(() => {
+        if (!cv.isConnected) return;
+        if (!document.hidden) {
+          startBlink();
+          if (Math.random() < 0.25) setTimeout(startBlink, 260);
+        }
+        scheduleBlink();
+      }, 2200 + Math.random() * 3600);
+    })();
+
+    function frame(now) {
+      if (!cv.isConnected) return;
+
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      const t = now / 1000;
+
+      /* after a few seconds without input it looks around by itself */
+      if (!reduceMotion && now - lastMove > 3500) {
+        tx = Math.sin(t * 0.55) * 0.75 + Math.sin(t * 1.7) * 0.1;
+        ty = Math.sin(t * 0.4 + 1) * 0.35;
+      }
+
+      const f = Math.min(1, dt * 6);
+      lx += (tx - lx) * f;
+      ly += (ty - ly) * f;
+      lagX += (lx - lagX) * Math.min(1, dt * 3.5);
+
+      const bp = now - blinkAt;
+      const blink = bp < 170 ? Math.sin((Math.PI * bp) / 170) : 0;
+
+      hv += (-140 * hb - 9 * hv) * dt;
+      hb += hv * dt;
+      const hairX = -(lx - lagX) * 18 + (reduceMotion ? 0 : Math.sin(t * 1.1) * 0.9);
+
+      size();
+      gl.uniform1i(U.uBase, 0);
+      gl.uniform1i(U.uOrig, 1);
+      gl.uniform1i(U.uMask, 2);
+      gl.uniform2f(U.uLook, lx, ly);
+      gl.uniform1f(U.uTime, reduceMotion ? 0 : t);
+      gl.uniform1f(U.uHairX, hairX);
+      gl.uniform1f(U.uHairY, hb * 0.8);
+      gl.uniform1f(U.uHop, Math.max(0, hb) * 0.5);
+      gl.uniform1f(U.uBlinkL, blink);
+      gl.uniform1f(U.uBlinkR, blink);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      if (!cv.classList.contains("on")) cv.classList.add("on");
+      requestAnimationFrame(frame);
+    }
+
+    Promise.all([load("/profile/base.jpg"), load("/profile/orig.jpg"), load("/profile/masks.png")])
+      .then((im) => {
+        makeTexture(im[0], 0);
+        makeTexture(im[1], 1);
+        makeTexture(im[2], 2);
+        size();
+        /* paint once straight away, then let the loop take over */
+        frame(performance.now());
+      })
+      .catch(() => {});
+
+    return {
+      onPointer(ev) {
+        const r = cv.getBoundingClientRect();
+        if (!r.width) return;
+        const mx = r.left + r.width / 2;
+        const my = r.top + r.height * 0.5;
+        const radius = Math.max(240, r.width * 0.9);
+        tx = clamp((ev.clientX - mx) / radius, -1, 1);
+        ty = clamp((ev.clientY - my) / radius, -1, 1);
+        lastMove = performance.now();
+        const overHair =
+          ev.clientX >= r.left &&
+          ev.clientX <= r.right &&
+          ev.clientY >= r.top &&
+          ev.clientY <= r.top + r.height * 0.3;
+        if (overHair && !inHairZone) hv += 35;
+        inHairZone = overHair;
+      },
+    };
+  }
+
+  function initInkAvatars() {
+    document.querySelectorAll("[data-ink-avatar]").forEach((el) => {
+      if (!(el instanceof HTMLCanvasElement) || el.dataset.inkReady) return;
+      el.dataset.inkReady = "1";
+      const avatar = createInkAvatar(el);
+      if (avatar) instances.push(avatar);
+    });
+
+    if (!pointerBound && instances.length) {
+      pointerBound = true;
+      window.addEventListener(
+        "pointermove",
+        (ev) => instances.forEach((avatar) => avatar.onPointer(ev)),
+        { passive: true },
+      );
+    }
+  }
+
+  initInkAvatars();
+  document.addEventListener("astro:page-load", initInkAvatars);
+  document.addEventListener("astro:before-swap", () => {
+    instances.length = 0;
+  });
+</script>
