@@ -237,8 +237,10 @@ const { class: className } = Astro.props;
       inHairZone = false;
 
     function size() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const px = Math.round(clamp(cv.clientWidth * dpr, 120, 1000));
+      /* supersample: the ink line art needs well over one canvas pixel per CSS
+         pixel to keep its edges crisp when the browser scales it back down */
+      const dpr = Math.max(window.devicePixelRatio || 1, 3);
+      const px = Math.round(clamp(cv.clientWidth * dpr, 320, SIZE));
       if (cv.width !== px) {
         cv.width = px;
         cv.height = px;
