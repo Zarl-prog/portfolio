@@ -33,7 +33,7 @@ interface Site {
 export const SITE: Site = {
   website: "https://asimmm.vercel.app/",
   author: "Asim",
-  profile: "https://asimmm.vercel.app/about",
+  profile: "https://asimmm.vercel.app/",
   desc: "Developer | AI Engineer | Open Source",
   title: "Asim | Developer",
   ogImage: "AnimePFPF.jpg",
@@ -61,10 +61,6 @@ export const NAV_LINKS: SocialLink[] = [
   {
     href: "/",
     label: "Blog",
-  },
-  {
-    href: "/about",
-    label: "About",
   },
 ];
 

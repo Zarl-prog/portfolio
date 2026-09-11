@@ -7,7 +7,6 @@ AI-powered tools from Swift roots to web frontiers. Every commit lands on GitHub
 
 ## Navigation
 
-- [About](/about.md)
 - [Recent Posts](/posts.md)
 - [Archives](/archives.md)
 - [RSS Feed](/rss.xml)
