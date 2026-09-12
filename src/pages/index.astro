@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import IconRss from "@/assets/icons/IconRss.svg";
 import Card from "@/components/Card.astro";
+import ContributionGraph from "@/components/ContributionGraph.astro";
 import Footer from "@/components/Footer.astro";
 import Hr from "@/components/Hr.astro";
 import InkAvatar from "@/components/InkAvatar.astro";
@@ -35,13 +36,22 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
         </div>
         <div class="flex-1 text-center sm:text-left">
           <div class="py-3">
-            <h1 class="font-heading text-3xl leading-none font-normal tracking-tight mb-4 sm:text-4xl">
-              Hi! I'm @Asim.
+            <h1
+              class="font-heading mb-4 text-3xl leading-[1.08] font-normal tracking-tight sm:text-4xl"
+            >
+              I'm Asim — an AI Engineer and open source enthusiast.
             </h1>
-            <p class="text-foreground/60 max-w-md">
-              Building AI-powered tools and pushing them to production.
-              Every repo is a new experiment.
-            </p>
+            <div class="text-foreground/60 max-w-md space-y-3">
+              <p>
+                I build software that matters, explore the frontiers of AI, and share everything I
+                learn along the way. Every project I work on lands on GitHub — free to fork, remix,
+                and build upon.
+              </p>
+              <p>
+                Whether it's web development, AI tooling, or experimenting with the latest models,
+                I believe in shipping fast and iterating publicly.
+              </p>
+            </div>
           </div>
           {
             SOCIALS.filter((social) => social.active).length > 0 && (
@@ -52,31 +62,11 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
           }
         </div>
       </div>
+
+      <ContributionGraph username="Zarl-Prog" class="mt-8" />
     </section>
 
     <Hr />
-
-    <section id="about" class="pt-2 pb-8">
-      <SectionHeading title="About" />
-      <div class="max-w-2xl space-y-4 text-foreground/80">
-        <p>Hey, I'm <strong>Asim</strong> — an AI Engineer and open source enthusiast.</p>
-        <p>
-          I build software that matters, explore the frontiers of AI, and share everything I learn
-          along the way. Every project I work on lands on GitHub — free to fork, remix, and build
-          upon.
-        </p>
-        <p>
-          Whether it's web development, AI tooling, or experimenting with the latest models, I
-          believe in shipping fast and iterating publicly.
-        </p>
-      </div>
-      <img
-        src="https://ghchart.rshah.org/Zarl-Prog"
-        alt="Asim's GitHub contribution graph"
-        class="mt-8 w-full"
-        loading="lazy"
-      />
-    </section>
 
     {
       featuredPosts.length > 0 && (
