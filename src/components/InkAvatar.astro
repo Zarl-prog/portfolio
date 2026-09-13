@@ -199,9 +199,6 @@ const { class: className } = Astro.props;
     gl.uniform3fv(U.uLL, n3(EYE.L.Lw));
     gl.uniform3fv(U.uUR, n3(EYE.R.U));
     gl.uniform3fv(U.uLR, n3(EYE.R.Lw));
-    /* the hero portrait has a fixed, calm expression */
-    gl.uniform1f(U.uBrow, 0);
-    gl.uniform1f(U.uSmile, 0);
 
     function load(url) {
       return new Promise((resolve, reject) => {
@@ -232,6 +229,9 @@ const { class: className } = Astro.props;
       lastMove = -1e5,
       last = 0;
     let blinkAt = -1e4;
+    let reactAt = -1e4;
+    let smile = 0,
+      brow = 0;
     let hb = 0,
       hv = 0,
       inHairZone = false;
@@ -263,6 +263,14 @@ const { class: className } = Astro.props;
       }, 2200 + Math.random() * 3600);
     })();
 
+    /* the image is the trigger: clicking it (or pressing Enter on the frame)
+       smiles, raises the brows and bounces the hair, then settles back */
+    const trigger = cv.closest("[data-ink-trigger]") ?? cv;
+    trigger.addEventListener("click", () => {
+      reactAt = performance.now();
+      hv += 90;
+    });
+
     function frame(now) {
       if (!cv.isConnected) return;
 
@@ -284,6 +292,12 @@ const { class: className } = Astro.props;
       const bp = now - blinkAt;
       const blink = bp < 170 ? Math.sin((Math.PI * bp) / 170) : 0;
 
+      const sinceReact = now - reactAt;
+      smile += ((sinceReact < 1200 ? 1 : 0) - smile) * Math.min(1, dt * 7);
+      brow += ((sinceReact < 500 ? 6 : 0) - brow) * Math.min(1, dt * 7);
+      /* a smile narrows the eyes a little, as in the animation's smile preset */
+      const lid = clamp(blink + 0.22 * smile, 0, 1);
+
       hv += (-140 * hb - 9 * hv) * dt;
       hb += hv * dt;
       const hairX = -(lx - lagX) * 18 + (reduceMotion ? 0 : Math.sin(t * 1.1) * 0.9);
@@ -297,8 +311,10 @@ const { class: className } = Astro.props;
       gl.uniform1f(U.uHairX, hairX);
       gl.uniform1f(U.uHairY, hb * 0.8);
       gl.uniform1f(U.uHop, Math.max(0, hb) * 0.5);
-      gl.uniform1f(U.uBlinkL, blink);
-      gl.uniform1f(U.uBlinkR, blink);
+      gl.uniform1f(U.uBrow, brow);
+      gl.uniform1f(U.uSmile, smile);
+      gl.uniform1f(U.uBlinkL, lid);
+      gl.uniform1f(U.uBlinkR, lid);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       if (!cv.classList.contains("on")) cv.classList.add("on");
