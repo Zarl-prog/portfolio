@@ -27,12 +27,26 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
   <StructuredData type="WebSite" data={{}} />
   <StructuredData type="Person" data={{}} />
   <main id="main-content" data-layout="index">
-    <section id="hero" class="pt-10 pb-8">
+    <section id="hero" class="pt-14 pb-8">
       <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-10">
-        <div class="flex-shrink-0">
-          <InkAvatar
-            class="w-32 h-32 sm:w-36 sm:h-36 rounded-[18%] border-[5px] border-foreground"
-          />
+        <div class="relative flex-shrink-0">
+          <button
+            type="button"
+            data-ink-trigger
+            aria-label="Make the portrait smile"
+            class="block rounded-[18%]"
+          >
+            <InkAvatar
+              class="w-40 h-40 rounded-[18%] border-[5px] border-foreground/30 sm:w-48 sm:h-48"
+            />
+          </button>
+          <p
+            data-ink-note
+            aria-live="polite"
+            class="bg-background border-border pointer-events-none absolute right-0 bottom-full mb-2 w-max max-w-40 rounded-lg border px-2.5 py-1.5 text-xs leading-snug shadow-sm"
+          >
+            Hey 👋
+          </p>
         </div>
         <div class="flex-1 text-center sm:text-left">
           <div class="py-3">
@@ -109,6 +123,44 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
 </Layout>
 
 <script>
+  const inkNotes = [
+    "Hey 👋",
+    "Hi again",
+    "Yes, I see you",
+    "Tickles",
+    "My hair!",
+    "Still clicking?",
+    "Okay, okay",
+    "Stop it 😄",
+    "Fine, you win",
+    "Bye for now ✌️",
+  ];
+
+  function initInkNotes() {
+    document.querySelectorAll<HTMLElement>("[data-ink-trigger]").forEach((trigger) => {
+      if (trigger.dataset.noteBound) return;
+      trigger.dataset.noteBound = "1";
+      const note = trigger.parentElement?.querySelector<HTMLElement>("[data-ink-note]");
+      let index = 0;
+
+      trigger.addEventListener("click", () => {
+        index = (index + 1) % inkNotes.length;
+        if (!note) return;
+        note.textContent = inkNotes[index];
+        note.animate?.(
+          [
+            { opacity: 0.35, transform: "translateY(3px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 220, easing: "ease-out" },
+        );
+      });
+    });
+  }
+
+  initInkNotes();
+  document.addEventListener("astro:page-load", initInkNotes);
+
   document.addEventListener("astro:page-load", () => {
     const indexLayout = (document.querySelector("#main-content") as HTMLElement)
       ?.dataset?.layout;
