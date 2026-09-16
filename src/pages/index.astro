@@ -1,7 +1,11 @@
 ---
 import { getCollection } from "astro:content";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import IconReact from "@/assets/icons/IconReact.svg";
 import IconRss from "@/assets/icons/IconRss.svg";
+import IconRust from "@/assets/icons/IconRust.svg";
+import IconTauri from "@/assets/icons/IconTauri.svg";
+import IconTypescript from "@/assets/icons/IconTypescript.svg";
 import Card from "@/components/Card.astro";
 import ContributionGraph from "@/components/ContributionGraph.astro";
 import Footer from "@/components/Footer.astro";
@@ -37,16 +41,24 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
             class="block rounded-[18%]"
           >
             <InkAvatar
-              class="w-40 h-40 rounded-[18%] border-[5px] border-foreground/30 sm:w-48 sm:h-48"
+              class="w-44 h-44 rounded-[18%] border-[5px] border-foreground/30 sm:w-56 sm:h-56 lg:w-64 lg:h-64"
             />
           </button>
-          <p
+          <div
             data-ink-note
             aria-live="polite"
-            class="bg-background border-border pointer-events-none absolute right-0 bottom-full mb-2 w-max max-w-40 rounded-lg border px-2.5 py-1.5 text-xs leading-snug shadow-sm"
+            class="pointer-events-none absolute right-1 bottom-full mb-3 w-max max-w-44 origin-bottom-right"
           >
-            Hey 👋
-          </p>
+            <p
+              class="bg-foreground text-background relative rounded-xl px-3 py-2 text-xs leading-snug shadow-md"
+            >
+              <span data-ink-note-text>Hey 👋</span>
+              <span
+                aria-hidden="true"
+                class="bg-foreground absolute right-4 -bottom-[4px] size-2.5 rotate-45 rounded-[2px]"
+              ></span>
+            </p>
+          </div>
         </div>
         <div class="flex-1 text-center sm:text-left">
           <div class="py-3">
@@ -81,6 +93,74 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
     </section>
 
     <Hr />
+
+    <section id="projects" class="pt-2 pb-8">
+      <SectionHeading title="Projects" />
+      <article>
+        <a
+          href="https://pinedin.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="border-border hover:border-foreground/30 block overflow-hidden rounded-lg border transition-colors"
+        >
+          <img
+            src="/projects/pinedin.webp"
+            alt="Pinedin landing page: a dark glass window reading “Your tasks. Always in your face. Pinned.” with a floating task card beside it"
+            class="w-full"
+            loading="lazy"
+          />
+        </a>
+        <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+          <div class="min-w-0">
+            <h3 class="font-heading text-2xl leading-none font-normal">
+              <a
+                href="https://pinedin.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition-colors hover:text-accent">Pinedin</a
+              >
+            </h3>
+            <p class="text-foreground/70 mt-3 max-w-xl text-sm leading-relaxed">
+              A desktop productivity app built with Tauri + Rust that keeps your tasks floating above
+              every app on your screen. Features always-on-top task cards, global hotkeys, MCP server
+              for AI agent integration, workspace profiles, compact/edge-peek display modes,
+              auto-updater, and cross-platform support. Your tasks follow you everywhere — browser,
+              game, IDE, meeting - until you mark them done
+            </p>
+            <ul class="mt-4 flex flex-wrap gap-2" aria-label="Tech stack">
+              <li
+                class="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
+              >
+                <IconTauri class="size-3.5" aria-hidden="true" /> Tauri
+              </li>
+              <li
+                class="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
+              >
+                <IconRust class="size-3.5" aria-hidden="true" /> Rust
+              </li>
+              <li
+                class="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
+              >
+                <IconReact class="size-3.5" aria-hidden="true" /> React
+              </li>
+              <li
+                class="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
+              >
+                <IconTypescript class="size-3.5" aria-hidden="true" /> TS
+              </li>
+            </ul>
+          </div>
+          <a
+            href="https://pinedin.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-foreground/60 hover:text-accent inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors"
+          >
+            pinedin.vercel.app ↗
+          </a>
+        </div>
+      </article>
+    </section>
 
     {
       featuredPosts.length > 0 && (
@@ -141,18 +221,22 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
       if (trigger.dataset.noteBound) return;
       trigger.dataset.noteBound = "1";
       const note = trigger.parentElement?.querySelector<HTMLElement>("[data-ink-note]");
+      const noteText = note?.querySelector<HTMLElement>("[data-ink-note-text]");
       let index = 0;
 
       trigger.addEventListener("click", () => {
         index = (index + 1) % inkNotes.length;
-        if (!note) return;
-        note.textContent = inkNotes[index];
+        if (!note || !noteText) return;
+        noteText.textContent = inkNotes[index];
+        /* pop out of the bubble's tail like a reply */
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         note.animate?.(
           [
-            { opacity: 0.35, transform: "translateY(3px)" },
-            { opacity: 1, transform: "none" },
+            { opacity: 0, transform: "translateY(8px) scale(0.72)" },
+            { opacity: 1, transform: "translateY(0) scale(1.06)", offset: 0.55 },
+            { opacity: 1, transform: "translateY(0) scale(1)" },
           ],
-          { duration: 220, easing: "ease-out" },
+          { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
         );
       });
     });
