@@ -230,11 +230,9 @@ const { class: className } = Astro.props;
       last = 0;
     let blinkAt = -1e4;
     let smileUntil = -1e4,
-      winkUntil = -1e4,
       browUntil = -1e4;
     let smile = 0,
-      brow = 0,
-      wink = 0;
+      brow = 0;
     let hb = 0,
       hv = 0,
       inHairZone = false;
@@ -267,18 +265,11 @@ const { class: className } = Astro.props;
     })();
 
     /* the image is the trigger: clicking it (or pressing Enter on the frame)
-       alternates the animation's smile and wink, raises the brows and bounces
-       the hair, then settles back */
+       smiles, raises the brows and bounces the hair, then settles back */
     const trigger = cv.closest("[data-ink-trigger]") ?? cv;
-    let clicks = 0;
     trigger.addEventListener("click", () => {
       const now = performance.now();
-      clicks += 1;
-      if (clicks % 2 === 0) {
-        winkUntil = now + 750;
-      } else {
-        smileUntil = now + 1200;
-      }
+      smileUntil = now + 1200;
       browUntil = now + 500;
       hv += 90;
     });
@@ -306,12 +297,10 @@ const { class: className } = Astro.props;
 
       smile += ((now < smileUntil ? 1 : 0) - smile) * Math.min(1, dt * 7);
       brow += ((now < browUntil ? 6 : 0) - brow) * Math.min(1, dt * 7);
-      wink += ((now < winkUntil ? 1 : 0) - wink) * Math.min(1, dt * 16);
-      /* a smile narrows the eyes a little, as in the animation's smile preset;
-         the wink snaps only the right lid shut */
+      /* a smile narrows the eyes a little, as in the animation's smile preset */
       const squint = 0.22 * smile;
       const lidLeft = clamp(blink + squint, 0, 1);
-      const lidRight = clamp(Math.max(blink, wink) + squint, 0, 1);
+      const lidRight = lidLeft;
 
       hv += (-140 * hb - 9 * hv) * dt;
       hb += hv * dt;
