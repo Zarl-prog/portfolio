@@ -96,7 +96,8 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
 
     <section id="projects" class="pt-2 pb-8">
       <SectionHeading title="Projects" />
-      <article>
+      <div class="grid grid-cols-1 gap-10 sm:grid-cols-2">
+        <article>
         <a
           href="https://pinedin.vercel.app/"
           target="_blank"
@@ -160,6 +161,64 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
           </a>
         </div>
       </article>
+
+        <article>
+        <div
+          data-hover-video
+          class="border-border hover:border-foreground/30 group relative block overflow-hidden rounded-lg border transition-colors"
+        >
+          <a
+            href="https://github.com/Zarl-prog/Trix-TUI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block"
+          >
+            <img
+              src="/projects/trix.webp"
+              alt="Trix: a terminal code editor showing a file tree, Git panel, and syntax-highlighted source"
+              class="w-full"
+              loading="lazy"
+            />
+            <video
+              src="/projects/trix.mp4"
+              class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            ></video>
+          </a>
+        </div>
+        <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+          <div class="min-w-0">
+            <h3 class="font-heading text-2xl leading-none font-normal">
+              <a
+                href="https://github.com/Zarl-prog/Trix-TUI"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition-colors hover:text-accent">Trix</a
+              >
+            </h3>
+            <p class="text-foreground/70 mt-3 max-w-xl text-sm leading-relaxed">
+              A fast, keyboard-driven code editor that lives entirely in your terminal — file tree,
+              Git integration, tree-sitter syntax highlighting, and 10 built-in themes. Runs
+              anywhere your terminal does.
+            </p>
+            <p class="text-foreground/60 mt-3 text-xs">
+              Try it: <code>pip install trix-ide</code> or <code>npm install -g trix-ide</code>
+            </p>
+          </div>
+          <a
+            href="https://github.com/Zarl-prog/Trix-TUI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-foreground/60 hover:text-accent inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors"
+          >
+            github.com/Zarl-prog/Trix-TUI ↗
+          </a>
+        </div>
+      </article>
+      </div>
     </section>
 
     {
@@ -244,6 +303,25 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
 
   initInkNotes();
   document.addEventListener("astro:page-load", initInkNotes);
+
+  function initHoverVideos() {
+    document.querySelectorAll<HTMLElement>("[data-hover-video]").forEach((wrap) => {
+      if (wrap.dataset.hoverVideoBound) return;
+      wrap.dataset.hoverVideoBound = "1";
+      const video = wrap.querySelector<HTMLVideoElement>("video");
+      if (!video) return;
+      wrap.addEventListener("mouseenter", () => {
+        video.play().catch(() => {});
+      });
+      wrap.addEventListener("mouseleave", () => {
+        video.pause();
+        video.currentTime = 0;
+      });
+    });
+  }
+
+  initHoverVideos();
+  document.addEventListener("astro:page-load", initHoverVideos);
 
   document.addEventListener("astro:page-load", () => {
     const indexLayout = (document.querySelector("#main-content") as HTMLElement)
