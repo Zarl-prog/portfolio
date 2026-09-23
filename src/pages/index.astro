@@ -94,130 +94,117 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
 
     <Hr />
 
-    <section id="projects" class="pt-2 pb-8">
+        <section id="projects" class="pt-2 pb-8">
       <SectionHeading title="Projects" />
-      <div class="grid grid-cols-1 gap-10 sm:grid-cols-2">
-        <article>
-        <a
-          href="https://pinedin.vercel.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="border-border hover:border-foreground/30 block overflow-hidden rounded-lg border transition-colors"
-        >
-          <img
-            src="/projects/pinedin.webp"
-            alt="Pinedin landing page: a dark glass window reading “Your tasks. Always in your face. Pinned.” with a floating task card beside it"
-            class="w-full"
-            loading="lazy"
-          />
-        </a>
-        <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-          <div class="min-w-0">
-            <h3 class="font-heading text-2xl leading-none font-normal">
-              <a
-                href="https://pinedin.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="transition-colors hover:text-accent">Pinedin</a
-              >
-            </h3>
-            <p class="text-foreground/70 mt-3 max-w-xl text-sm leading-relaxed">
-              A desktop productivity app built with Tauri + Rust that keeps your tasks floating above
-              every app on your screen. Features always-on-top task cards, global hotkeys, MCP server
-              for AI agent integration, workspace profiles, compact/edge-peek display modes,
-              auto-updater, and cross-platform support. Your tasks follow you everywhere — browser,
-              game, IDE, meeting - until you mark them done
-            </p>
-            <ul class="mt-4 flex flex-wrap gap-2" aria-label="Tech stack">
-              <li
-                class="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
-              >
-                <IconTauri class="size-3.5" aria-hidden="true" /> Tauri
-              </li>
-              <li
-                class="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
-              >
-                <IconRust class="size-3.5" aria-hidden="true" /> Rust
-              </li>
-              <li
-                class="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
-              >
-                <IconReact class="size-3.5" aria-hidden="true" /> React
-              </li>
-              <li
-                class="border-border flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
-              >
-                <IconTypescript class="size-3.5" aria-hidden="true" /> TS
-              </li>
-            </ul>
-          </div>
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <article class="border-border flex flex-col overflow-hidden rounded-lg border">
           <a
             href="https://pinedin.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-foreground/60 hover:text-accent inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors"
-          >
-            pinedin.vercel.app ↗
-          </a>
-        </div>
-      </article>
-
-        <article>
-        <div
-          data-hover-video
-          class="border-border hover:border-foreground/30 group relative block overflow-hidden rounded-lg border transition-colors"
-        >
-          <a
-            href="https://github.com/Zarl-prog/Trix-TUI"
             target="_blank"
             rel="noopener noreferrer"
             class="block"
           >
             <img
-              src="/projects/trix.webp"
-              alt="Trix: a terminal code editor showing a file tree, Git panel, and syntax-highlighted source"
-              class="w-full"
+              src="/projects/pinedin.webp"
+              alt="Pinedin landing page"
+              class="aspect-video w-full object-cover"
               loading="lazy"
             />
-            <video
-              src="/projects/trix.mp4"
-              class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-              muted
-              loop
-              playsinline
-              preload="metadata"
-            ></video>
           </a>
-        </div>
-        <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-          <div class="min-w-0">
-            <h3 class="font-heading text-2xl leading-none font-normal">
-              <a
-                href="https://github.com/Zarl-prog/Trix-TUI"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="transition-colors hover:text-accent">Trix</a
-              >
-            </h3>
-            <p class="text-foreground/70 mt-3 max-w-xl text-sm leading-relaxed">
-              A fast, keyboard-driven code editor that lives entirely in your terminal — file tree,
-              Git integration, tree-sitter syntax highlighting, and 10 built-in themes. Runs
-              anywhere your terminal does.
+          <div class="flex flex-1 flex-col gap-2 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-heading text-lg leading-none font-normal">
+                <a
+                  href="https://pinedin.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="transition-colors hover:text-accent">Pinedin</a
+                >
+              </h3>
+              <span class="border-border rounded-full border px-2 py-0.5 text-[10px] tracking-wide uppercase">Live</span>
+            </div>
+            <p class="text-foreground/70 text-sm leading-relaxed">
+              A desktop productivity app (Tauri + Rust) with always-on-top task cards, global
+              hotkeys, MCP server for AI agents, workspace profiles, and cross-platform support.
             </p>
-            <p class="text-foreground/60 mt-3 text-xs">
-              Try it: <code>pip install trix-ide</code> or <code>npm install -g trix-ide</code>
-            </p>
+            <ul class="flex flex-wrap gap-1.5" aria-label="Tech stack">
+              <li class="border-border flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs">
+                <IconTauri class="size-3" aria-hidden="true" /> Tauri
+              </li>
+              <li class="border-border flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs">
+                <IconRust class="size-3" aria-hidden="true" /> Rust
+              </li>
+              <li class="border-border flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs">
+                <IconReact class="size-3" aria-hidden="true" /> React
+              </li>
+              <li class="border-border flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs">
+                <IconTypescript class="size-3" aria-hidden="true" /> TS
+              </li>
+            </ul>
+            <a
+              href="https://pinedin.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-foreground/60 hover:text-accent mt-auto inline-flex items-center gap-1.5 text-sm transition-colors"
+            >
+              pinedin.vercel.app ↗
+            </a>
           </div>
-          <a
-            href="https://github.com/Zarl-prog/Trix-TUI"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-foreground/60 hover:text-accent inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors"
-          >
-            github.com/Zarl-prog/Trix-TUI ↗
-          </a>
-        </div>
-      </article>
+        </article>
+
+        <article class="border-border flex flex-col overflow-hidden rounded-lg border">
+          <div data-hover-video class="group relative block">
+            <a
+              href="https://github.com/Zarl-prog/Trix-TUI"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block"
+            >
+              <img
+                src="/projects/trix.webp"
+                alt="Trix: a terminal code editor"
+                class="aspect-video w-full object-cover"
+                loading="lazy"
+              />
+              <video
+                src="/projects/trix.mp4"
+                class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
+            </a>
+          </div>
+          <div class="flex flex-1 flex-col gap-2 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-heading text-lg leading-none font-normal">
+                <a
+                  href="https://github.com/Zarl-prog/Trix-TUI"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="transition-colors hover:text-accent">Trix</a
+                >
+              </h3>
+              <span class="border-border rounded-full border px-2 py-0.5 text-[10px] tracking-wide uppercase">GitHub</span>
+            </div>
+            <p class="text-foreground/70 text-sm leading-relaxed">
+              A fast, keyboard-driven code editor that lives in your terminal — file tree, Git
+              integration, tree-sitter highlighting, 10 themes.
+            </p>
+            <p class="text-foreground/60 text-xs">
+              <code>pip install trix-ide</code> · <code>npm install -g trix-ide</code>
+            </p>
+            <a
+              href="https://github.com/Zarl-prog/Trix-TUI"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-foreground/60 hover:text-accent mt-auto inline-flex items-center gap-1.5 text-sm transition-colors"
+            >
+              github.com/Zarl-prog/Trix-TUI ↗
+            </a>
+          </div>
+        </article>
       </div>
     </section>
 
