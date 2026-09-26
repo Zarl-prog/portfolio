@@ -38,7 +38,7 @@ export const SITE: Site = {
   title: "Asim | Developer",
   ogImage: "AnimePFPF.jpg",
   lightAndDarkMode: true,
-  postPerIndex: 10,
+  postPerIndex: 3,
   postPerPage: 10,
   scheduledPostMargin: 15 * 60 * 1000,
   showArchives: false,
