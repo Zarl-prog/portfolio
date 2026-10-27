@@ -1,4 +1,8 @@
 ---
+import IconMoon from "@/assets/icons/IconMoon.svg";
+import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
+import { SITE } from "@/config";
+
 export interface Props {
   class?: string;
 }
@@ -21,6 +25,22 @@ const { class: className } = Astro.props;
       aria-hidden="true"
       class="frame-ruler pointer-events-none absolute inset-y-0 right-0 w-2.5 border-l border-border md:w-4"
     ></span>
+    {
+      SITE.lightAndDarkMode && (
+        <div class="flex shrink-0 justify-start pt-3">
+          <button
+            id="theme-btn"
+            class="relative size-8 p-3 hover:[&>svg]:stroke-accent"
+            title="Toggles light & dark"
+            aria-label="auto"
+            aria-live="polite"
+          >
+            <IconMoon class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+            <IconSunHigh class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+          </button>
+        </div>
+      )
+    }
     <slot />
   </div>
 
