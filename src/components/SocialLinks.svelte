@@ -46,7 +46,7 @@
 		{ label: 'GitHub', url: `https://github.com/${GITHUB_USER}`, width: 'w-[19rem]', widthPx: 304, icon: githubIcon, content: githubCard },
 		{ label: 'X', url: `https://x.com/${X_HANDLE}`, width: 'w-[17rem]', widthPx: 272, icon: xIcon, content: xCard },
 		{ label: 'BlueSky', url: `https://bsky.app/profile/${BLUESKY_HANDLE}`, width: 'w-[17rem]', widthPx: 272, icon: blueskyIcon, content: blueskyCard },
-		{ label: 'LinkedIn', url: `https://linkedin.com/in/${LINKEDIN_ID}`, width: 'w-[18rem]', widthPx: 288, icon: linkedinIcon, content: linkedinCard },
+		{ label: 'LinkedIn', url: `https://linkedin.com/in/${LINKEDIN_ID}`, width: 'w-[20rem]', widthPx: 320, icon: linkedinIcon, content: linkedinCard },
 		{ label: 'Mail', url: `mailto:${EMAIL}`, width: 'w-[17rem]', widthPx: 272, icon: mailIcon, content: mailCard },
 	];
 
@@ -456,28 +456,100 @@
 
 {#snippet linkedinCard()}
 	<div class="relative">
-		<div class="h-16 w-full bg-linear-to-br from-[#0A66C2] to-[#0a66c280]"></div>
-		<div class="bg-muted absolute top-16 left-3 -translate-y-1/2 rounded-full p-0.5">
-			<img src="/AnimePFPF.jpg" alt="" class="size-14 rounded-full object-cover" loading="lazy" />
+		<img
+			src="/linkedin-banner.webp"
+			alt=""
+			class="h-[7.5rem] w-full object-cover object-center"
+			loading="lazy"
+		/>
+		<div
+			class="bg-muted absolute top-[7.5rem] left-3.5 -translate-y-1/2 rounded-full p-[3px]"
+		>
+			<img
+				src="/linkedin-profile.webp"
+				alt=""
+				class="size-16 rounded-full object-cover"
+				loading="lazy"
+			/>
 		</div>
 	</div>
-	<div class="flex flex-col gap-1 p-3 pt-8">
-		<div class="flex min-w-0 items-start justify-between gap-3">
-			<div class="flex min-w-0 flex-col">
-				<span class="flex min-w-0 items-center gap-1 font-semibold">
-					<span class="truncate">Asim</span>
-					{@render verifiedBadge('text-foreground/50')}
-				</span>
-				<span class="text-foreground/60 text-sm leading-snug">AI Engineer · Developer</span>
-			</div>
+	<div class="flex flex-col gap-1 px-3.5 pt-9 pb-3.5">
+		<div class="flex min-w-0 items-start justify-between gap-2">
+			<span class="truncate text-lg leading-tight font-semibold">Asim Junaidi</span>
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				class="text-foreground/60 mt-1 size-4 shrink-0"
+				aria-hidden="true"
+			>
+				<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" />
+				<path d="M9 17v1a3 3 0 0 0 6 0v-1" />
+			</svg>
+		</div>
+		<span class="text-foreground/80 text-sm leading-snug">
+			Future AI Engineer | Software Development | Open Source Learner
+		</span>
+		<span class="text-foreground/50 text-xs">
+			India <span aria-hidden="true">·</span>
 			<a
 				href={`https://linkedin.com/in/${LINKEDIN_ID}`}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="bg-[#0A66C2] hover:brightness-110 dark:bg-[#71B7FB] dark:text-black shrink-0 rounded-full px-3 py-1 text-sm text-white transition-[filter]"
+				class="text-[#0A66C2] font-semibold hover:underline dark:text-[#71B7FB]"
 			>
-				Connect
+				Contact info
 			</a>
+		</span>
+		<div class="mt-3 flex items-center gap-2">
+			<a
+				href={`https://linkedin.com/in/${LINKEDIN_ID}`}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="flex items-center gap-1.5 rounded-full bg-[#0A66C2] px-3 py-1.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+			>
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="size-4"
+					aria-hidden="true"
+				>
+					<path d="M10 14l11 -11" />
+					<path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" />
+				</svg>
+				Message
+			</a>
+			<a
+				href={`https://linkedin.com/in/${LINKEDIN_ID}`}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="flex items-center gap-1 rounded-full border border-[#0A66C2] px-3 py-1.5 text-sm font-semibold text-[#0A66C2] transition-colors hover:bg-[#0A66C2]/10 dark:border-[#71B7FB] dark:text-[#71B7FB] dark:hover:bg-[#71B7FB]/10"
+			>
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="size-4"
+					aria-hidden="true"
+				>
+					<path d="M12 5v14" />
+					<path d="M5 12h14" />
+				</svg>
+				Follow
+			</a>
+			<span class="border-border text-foreground/80 rounded-full border px-3 py-1.5 text-sm font-semibold">
+				More
+			</span>
 		</div>
 	</div>
 {/snippet}
