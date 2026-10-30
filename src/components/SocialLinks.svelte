@@ -46,7 +46,7 @@
 		{ label: 'GitHub', url: `https://github.com/${GITHUB_USER}`, width: 'w-[19rem]', widthPx: 304, icon: githubIcon, content: githubCard },
 		{ label: 'X', url: `https://x.com/${X_HANDLE}`, width: 'w-[17rem]', widthPx: 272, icon: xIcon, content: xCard },
 		{ label: 'BlueSky', url: `https://bsky.app/profile/${BLUESKY_HANDLE}`, width: 'w-[17rem]', widthPx: 272, icon: blueskyIcon, content: blueskyCard },
-		{ label: 'LinkedIn', url: `https://linkedin.com/in/${LINKEDIN_ID}`, width: 'w-[20rem]', widthPx: 320, icon: linkedinIcon, content: linkedinCard },
+		{ label: 'LinkedIn', url: `https://linkedin.com/in/${LINKEDIN_ID}`, width: 'w-[17rem]', widthPx: 272, icon: linkedinIcon, content: linkedinCard },
 		{ label: 'Mail', url: `mailto:${EMAIL}`, width: 'w-[17rem]', widthPx: 272, icon: mailIcon, content: mailCard },
 	];
 
@@ -459,23 +459,23 @@
 		<img
 			src="/linkedin-banner.webp"
 			alt=""
-			class="h-[7.5rem] w-full object-cover object-center"
+			class="h-[6rem] w-full object-cover object-center"
 			loading="lazy"
 		/>
 		<div
-			class="bg-muted absolute top-[7.5rem] left-3.5 -translate-y-1/2 rounded-full p-[3px]"
+			class="bg-muted absolute top-[6rem] left-3 -translate-y-1/2 rounded-full p-[2px]"
 		>
 			<img
 				src="/linkedin-profile.webp"
 				alt=""
-				class="size-16 rounded-full object-cover"
+				class="size-12 rounded-full object-cover"
 				loading="lazy"
 			/>
 		</div>
 	</div>
-	<div class="flex flex-col gap-1 px-3.5 pt-9 pb-3.5">
+	<div class="flex flex-col gap-1 px-3 pt-7 pb-3">
 		<div class="flex min-w-0 items-start justify-between gap-2">
-			<span class="truncate text-lg leading-tight font-semibold">Asim Junaidi</span>
+			<span class="truncate text-base leading-tight font-semibold">Asim Junaidi</span>
 			<svg
 				viewBox="0 0 24 24"
 				fill="none"
@@ -483,14 +483,14 @@
 				stroke-width="2"
 				stroke-linecap="round"
 				stroke-linejoin="round"
-				class="text-foreground/60 mt-1 size-4 shrink-0"
+				class="text-foreground/60 mt-1 size-3.5 shrink-0"
 				aria-hidden="true"
 			>
 				<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" />
 				<path d="M9 17v1a3 3 0 0 0 6 0v-1" />
 			</svg>
 		</div>
-		<span class="text-foreground/80 text-sm leading-snug">
+		<span class="text-foreground/80 text-xs leading-snug">
 			Future AI Engineer | Software Development | Open Source Learner
 		</span>
 		<span class="text-foreground/50 text-xs">
@@ -504,12 +504,12 @@
 				Contact info
 			</a>
 		</span>
-		<div class="mt-3 flex items-center gap-2">
+		<div class="mt-2.5 flex items-center gap-2">
 			<a
 				href={`https://linkedin.com/in/${LINKEDIN_ID}`}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="flex items-center gap-1.5 rounded-full bg-[#0A66C2] px-3 py-1.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+				class="flex items-center gap-1 rounded-full bg-[#0A66C2] px-2.5 py-1 text-xs font-semibold text-white transition-[filter] hover:brightness-110"
 			>
 				<svg
 					viewBox="0 0 24 24"
@@ -518,7 +518,7 @@
 					stroke-width="2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
-					class="size-4"
+					class="size-3.5"
 					aria-hidden="true"
 				>
 					<path d="M10 14l11 -11" />
@@ -530,7 +530,7 @@
 				href={`https://linkedin.com/in/${LINKEDIN_ID}`}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="flex items-center gap-1 rounded-full border border-[#0A66C2] px-3 py-1.5 text-sm font-semibold text-[#0A66C2] transition-colors hover:bg-[#0A66C2]/10 dark:border-[#71B7FB] dark:text-[#71B7FB] dark:hover:bg-[#71B7FB]/10"
+				class="flex items-center gap-1 rounded-full border border-[#0A66C2] px-2.5 py-1 text-xs font-semibold text-[#0A66C2] transition-colors hover:bg-[#0A66C2]/10 dark:border-[#71B7FB] dark:text-[#71B7FB] dark:hover:bg-[#71B7FB]/10"
 			>
 				<svg
 					viewBox="0 0 24 24"
@@ -539,7 +539,7 @@
 					stroke-width="2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
-					class="size-4"
+					class="size-3.5"
 					aria-hidden="true"
 				>
 					<path d="M12 5v14" />
@@ -547,7 +547,7 @@
 				</svg>
 				Follow
 			</a>
-			<span class="border-border text-foreground/80 rounded-full border px-3 py-1.5 text-sm font-semibold">
+			<span class="border-border text-foreground/80 rounded-full border px-2.5 py-1 text-xs font-semibold">
 				More
 			</span>
 		</div>
