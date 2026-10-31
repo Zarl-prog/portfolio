@@ -98,19 +98,29 @@ const recentPosts = posts2025AndLater.filter(({ data }) => !data.featured);
       <SectionHeading title="Projects" />
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <article class="border-border flex flex-col overflow-hidden rounded-lg border">
-          <a
-            href="https://pinedin.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block"
-          >
-            <img
-              src="/projects/pinedin.webp"
-              alt="Pinedin landing page"
-              class="aspect-video w-full object-cover"
-              loading="lazy"
-            />
-          </a>
+          <div data-hover-video class="group relative block">
+            <a
+              href="https://pinedin.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block"
+            >
+              <img
+                src="/projects/pinedin.webp"
+                alt="Pinedin landing page"
+                class="aspect-video w-full object-cover"
+                loading="lazy"
+              />
+              <video
+                src="/projects/pinedin.mp4"
+                class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
+            </a>
+          </div>
           <div class="flex flex-1 flex-col gap-2 p-4">
             <div class="flex items-center justify-between gap-2">
               <h3 class="font-heading text-lg leading-none font-normal">
