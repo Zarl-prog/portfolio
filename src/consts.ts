@@ -36,7 +36,7 @@ export const SITE: Site = {
   profile: "https://asimmm.vercel.app/",
   desc: "Developer | AI Engineer | Open Source",
   title: "Asim | Developer",
-  ogImage: "AnimePFPF.jpg",
+  ogImage: "og-image.png",
   lightAndDarkMode: true,
   postPerIndex: 3,
   postPerPage: 10,
