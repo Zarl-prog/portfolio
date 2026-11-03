@@ -19,6 +19,14 @@
 		total: Record<string, number>;
 		contributions: ContributionDay[];
 	};
+	type BlueskyProfile = {
+		avatar?: string;
+		banner?: string;
+		displayName?: string;
+		description?: string;
+		followersCount?: number;
+		followsCount?: number;
+	};
 
 	let open = $state(false);
 	let contentIndex = $state(0);
@@ -32,7 +40,7 @@
 	const height = new Tween(0, { duration: 300, easing: cubicOut });
 
 	let graph = $state<GraphData>();
-	let bluesky = $state<{ avatar?: string; displayName?: string; description?: string }>();
+	let bluesky = $state<BlueskyProfile>();
 	let hoveredDay = $state<ContributionDay>();
 
 	// The BlueSky API returns the handle as the display name when none is set.
@@ -118,8 +126,15 @@
 				`https://api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${BLUESKY_HANDLE}`,
 			);
 			if (!res.ok) return;
-			const p = (await res.json()) as { avatar?: string; displayName?: string; description?: string };
-			bluesky = { avatar: p.avatar, displayName: p.displayName, description: p.description };
+			const p = (await res.json()) as BlueskyProfile;
+			bluesky = {
+				avatar: p.avatar,
+				banner: p.banner,
+				displayName: p.displayName,
+				description: p.description,
+				followersCount: p.followersCount,
+				followsCount: p.followsCount,
+			};
 		} catch {
 			/* ignore */
 		}
@@ -406,32 +421,59 @@
 {/snippet}
 
 {#snippet blueskyCard()}
-	<div class="flex flex-col gap-3 p-3">
-		<div class="flex min-w-0 items-center gap-3">
+	<div class="relative">
+		{#if bluesky?.banner}
+			<img
+				src={bluesky.banner}
+				alt=""
+				class="h-[6rem] w-full object-cover"
+				loading="lazy"
+			/>
+		{:else}
+			<!-- Bluesky's default sky banner, drawn with gradients instead of an asset. -->
+			<div
+				class="relative h-[6rem] w-full overflow-hidden bg-[linear-gradient(180deg,#79c3ef_0%,#9cd7f6_55%,#cbeafa_100%)]"
+				aria-hidden="true"
+			>
+				<div class="absolute -top-3 left-5 h-9 w-24 rounded-full bg-white/60 blur-[7px]"></div>
+				<div class="absolute top-7 right-2 h-7 w-16 rounded-full bg-white/50 blur-[7px]"></div>
+				<div class="absolute -bottom-2 left-1/3 h-8 w-20 rounded-full bg-white/40 blur-[9px]"></div>
+			</div>
+		{/if}
+		<div class="bg-muted absolute top-[6rem] left-3 -translate-y-1/2 rounded-full p-[2px]">
 			<img
 				src={bluesky?.avatar ?? '/AnimePFPF.jpg'}
 				alt=""
-				class="bg-muted size-10 shrink-0 rounded-full object-cover"
+				class="size-12 rounded-full object-cover"
 				loading="lazy"
 			/>
-			<div class="flex min-w-0 flex-col">
-				<span class="truncate font-semibold">{blueskyName}</span>
-				<span class="truncate text-foreground/60 text-sm">@{BLUESKY_HANDLE}</span>
-			</div>
 		</div>
-		{#if bluesky?.description}
-			<span class="text-foreground/60 line-clamp-3 text-sm">{bluesky.description}</span>
-		{/if}
-		<div class="flex justify-end">
+	</div>
+	<div class="flex flex-col gap-1 px-3 pt-7 pb-3">
+		<div class="flex min-w-0 items-start justify-between gap-2">
+			<div class="flex min-w-0 flex-col">
+				<span class="truncate text-base leading-tight font-semibold">{blueskyName}</span>
+				<span class="text-foreground/50 truncate text-xs">@{BLUESKY_HANDLE}</span>
+			</div>
 			<a
 				href={`https://bsky.app/profile/${BLUESKY_HANDLE}`}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="bg-foreground text-background hover:bg-foreground/90 shrink-0 rounded-full px-3 py-1 text-sm transition-colors"
+				class="mt-0.5 shrink-0 rounded-full bg-[#1083fe] px-3 py-1 text-xs font-semibold text-white transition-[filter] hover:brightness-110"
 			>
 				Follow
 			</a>
 		</div>
+		{#if bluesky?.description}
+			<span class="text-foreground/80 line-clamp-2 text-xs leading-snug">{bluesky.description}</span>
+		{/if}
+		{#if bluesky?.followersCount !== undefined}
+			<span class="text-foreground/50 text-xs">
+				{bluesky.followersCount.toLocaleString()} followers
+				<span aria-hidden="true">·</span>
+				{bluesky.followsCount?.toLocaleString() ?? 0} following
+			</span>
+		{/if}
 	</div>
 {/snippet}
 
