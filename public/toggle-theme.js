@@ -74,20 +74,80 @@ window.onload = () => {
     reflectPreference();
 
     // now this script can find and listen for clicks on the control
-    document.querySelector("#theme-btn")?.addEventListener("click", () => {
+    document.querySelector("#theme-btn")?.addEventListener("click", (event) => {
       themeValue = themeValue === "light" ? "dark" : "light";
 
-      // Use View Transitions API if available
-      if (!document.startViewTransition) {
-        // Fallback for browsers that don't support View Transitions
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Fallback for browsers without View Transitions, and for reduced motion
+      if (!document.startViewTransition || reduceMotion) {
         setPreference(true); // true = manual change
         return;
       }
 
-      // Use View Transitions for smooth theme switching
-      document.startViewTransition(() => {
+      const root = document.documentElement;
+      const button = event.currentTarget || document.querySelector("#theme-btn");
+      const { top, left, width, height } = button.getBoundingClientRect();
+      const x = left + width / 2;
+      const y = top + height / 2;
+      // Reach the farthest corner, so the wipe always covers the whole viewport.
+      const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+
+      root.classList.add("theme-reveal");
+
+      let applied = false;
+      const transition = document.startViewTransition(() => {
+        applied = true;
         setPreference(true); // true = manual change
       });
+
+      // Never leave the toggle dead if the transition is throttled or stalled
+      // (background tab, browser quirk): apply the theme directly instead.
+      setTimeout(() => {
+        if (applied) return;
+        applied = true;
+        setPreference(true);
+      }, 250);
+
+      transition.ready
+        .then(() => {
+          // Hold the outgoing snapshot still instead of cross-fading it...
+          root.animate(
+            { opacity: [1, 1] },
+            {
+              duration: 650,
+              pseudoElement: "::view-transition-old(root)",
+            },
+          );
+          // ...then grow the new theme out of the toggle button, corner by corner.
+          root.animate(
+            {
+              clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+            },
+            {
+              duration: 650,
+              easing: "cubic-bezier(0.33, 0, 0.2, 1)",
+              fill: "both",
+              pseudoElement: "::view-transition-new(root)",
+            },
+          );
+        })
+        .catch(() => {
+          /* ignore */
+        });
+
+      transition.finished
+        .catch(() => {
+          /* ignore */
+        })
+        .finally(() => root.classList.remove("theme-reveal"));
+
+      // Safety net: if the transition is skipped or never settles, don't leave
+      // the reveal class behind - it switches off the normal root cross-fade.
+      setTimeout(() => root.classList.remove("theme-reveal"), 1000);
     });
   }
 
