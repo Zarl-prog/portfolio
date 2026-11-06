@@ -15,6 +15,7 @@ const isActive = (path: string) => {
 
 const links = [
   { href: "/", label: "Home" },
+  { href: "/#projects", label: "Projects" },
   { href: "/posts", label: "Posts" },
   ...(SITE.showArchives ? [{ href: "/archives", label: "Archives" }] : []),
   { href: "/search", label: "Search" },
@@ -25,7 +26,7 @@ const links = [
   aria-label="Site"
   class="side-nav fixed top-1/2 left-0 z-40 hidden -translate-y-1/2 lg:block"
 >
-  <ul class="flex flex-col items-start gap-0.5 py-2 pl-4">
+  <ul class="flex flex-col items-start gap-1 py-2 pl-4">
     {
       links.map((link) => (
         <li>
@@ -47,10 +48,17 @@ const links = [
 </nav>
 
 <style>
+  .side-link {
+    width: 3rem;
+    min-height: 1.75rem;
+    padding-block: 0.375rem;
+  }
+
   .side-link__line {
     display: block;
     width: 1.125rem;
     height: 1px;
+    border-radius: 999px;
     background-color: var(--border);
     transition:
       width 0.25s ease,
@@ -64,12 +72,14 @@ const links = [
     padding: 0.125rem 0.5rem;
     background-color: var(--background);
     color: var(--foreground);
+    visibility: hidden;
     opacity: 0;
     transform: translate(-0.25rem, -50%);
-    pointer-events: none;
     transition:
       opacity 0.2s ease,
-      transform 0.25s ease;
+      transform 0.25s ease,
+      color 0.2s ease,
+      visibility 0s linear 0.2s;
   }
 
   .side-nav:hover .side-link__line,
@@ -79,13 +89,63 @@ const links = [
 
   .side-nav:hover .side-link__label,
   .side-nav:focus-within .side-link__label {
+    visibility: visible;
     opacity: 1;
     transform: translate(0, -50%);
+    transition-delay: 0s;
   }
 
   .side-link:hover .side-link__line,
+  .side-link:focus-visible .side-link__line,
   .side-link.is-active .side-link__line {
     width: 2.5rem;
     background-color: var(--accent);
   }
+
+  .side-link:hover .side-link__label,
+  .side-link:focus-visible .side-link__label,
+  .side-link.is-active .side-link__label {
+    color: var(--accent);
+  }
+
+  .side-link:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .side-link__line,
+    .side-link__label {
+      transition: none;
+    }
+  }
 </style>
+
+<script>
+  function bindProjectLinks() {
+    document.querySelectorAll<HTMLAnchorElement>('a[href="/#projects"]').forEach((link) => {
+      if (link.dataset.scrollBound) return;
+      link.dataset.scrollBound = "1";
+      link.addEventListener("click", (event) => {
+        if (window.location.pathname !== "/") return;
+        const section = document.getElementById("projects");
+        if (!section) return;
+        event.preventDefault();
+        section.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+          block: "start",
+        });
+        history.replaceState(null, "", "/#projects");
+      });
+    });
+  }
+
+  bindProjectLinks();
+  if (!("projectsNavBound" in window)) {
+    (window as unknown as Record<string, unknown>).projectsNavBound = true;
+    document.addEventListener("astro:page-load", bindProjectLinks);
+  }
+</script>
