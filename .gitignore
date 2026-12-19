@@ -41,3 +41,6 @@ src/content/temp/
 
 # jetbrains setting folder
 .idea/
+
+# vendored symbiote source lives in src/scripts/symbiote.js
+symbiote/
