@@ -112,7 +112,7 @@ const { username = "Zarl-Prog", class: className } = Astro.props;
         for (const day of week) {
           const cell = document.createElement("div");
           cell.className = day
-            ? `aspect-square w-full rounded-[2px] transition-colors ${LEVELS[day.level]}`
+            ? `aspect-square w-full rounded-[2px] ${LEVELS[day.level]}`
             : "aspect-square w-full";
           if (day) {
             cell.title = `${day.count} contribution${day.count === 1 ? "" : "s"} on ${formatDay(day.date)}`;

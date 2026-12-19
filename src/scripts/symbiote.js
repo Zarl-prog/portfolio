@@ -200,7 +200,7 @@ function layer(name) {
 
 // Keep artwork in its original colors. Measure visible rectangles once per sweep.
 function makeWash(canvas, spreading, w, h) {
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   ctx.scale(canvas.width / w, canvas.height / h);
   const holes = [];
@@ -233,12 +233,21 @@ function smooth(u) {
 // Highlights follow the normals of the strand and break up around each bend.
 function ribbon(c, points, color, offset, thickness, closed = false) {
   const count = points.length;
+  const fixed = typeof thickness === "number" ? thickness : null;
+  // Skip strands whose whole ribbon is subpixel — no Path2D, no fill.
+  if (fixed === null) {
+    let visible = false;
+    for (let i = 0; i < count && !visible; i++) {
+      visible = Math.abs(points[i].r * thickness(points[i])) > 0.12;
+    }
+    if (!visible) return;
+  } else if (fixed === 0) return;
   const path = new Path2D();
   for (const side of [1, -1]) {
     for (let j = 0; j <= count; j++) {
       const n = closed ? j % count : min(j, count - 1);
       const p = points[side === 1 ? n : count - 1 - n];
-      const half = typeof thickness === "number" ? thickness : thickness(p);
+      const half = fixed === null ? thickness(p) : fixed;
       const d = p.r * (offset + side * half);
       path.lineTo(p.x + p.nx * d, p.y + p.ny * d);
     }
@@ -251,14 +260,17 @@ function coat(c, points, closed = false) {
   // Round tight turns before offsetting the spine into two edges.
   if (!closed) {
     for (let pass = 0; pass < 2; pass++) {
-      let prev = points[0];
+      let px = points[0].x,
+        py = points[0].y;
       for (let i = 1; i < points.length - 1; i++) {
         const p = points[i],
           next = points[i + 1];
-        const x = (prev.x + 2 * p.x + next.x) / 4,
-          y = (prev.y + 2 * p.y + next.y) / 4;
-        prev = p;
-        points[i] = { ...p, x, y };
+        const x = (px + 2 * p.x + next.x) / 4,
+          y = (py + 2 * p.y + next.y) / 4;
+        px = p.x;
+        py = p.y;
+        p.x = x;
+        p.y = y;
       }
     }
   }
@@ -304,11 +316,11 @@ function makeField(canvas, wash, x, y, spreading, mobile) {
   if (!w || !h) return null;
   const far = hypot(max(x, w - x), max(y, h - y));
   const scale = min(mobile ? min(w, h) / 530 : 1.55, far / 1110);
-  // A bounded, CPU-backed drawing surface keeps ribbon tessellation off the GPU.
+  // Bound the drawing surface to a fixed pixel budget so large screens don't inflate per-frame work.
   const dpr = min(1.25, devicePixelRatio, Math.sqrt((mobile ? 540000 : 1250000) / (w * h)));
   canvas.width = wash.width = Math.ceil(w * dpr);
   canvas.height = wash.height = Math.ceil(h * dpr);
-  const c = canvas.getContext("2d", { willReadFrequently: true });
+  const c = canvas.getContext("2d");
   const shade = makeWash(wash, spreading, w, h);
   if (!c || !shade) return null;
   c.scale(canvas.width / w, canvas.height / h);
