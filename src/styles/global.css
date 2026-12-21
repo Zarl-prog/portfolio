@@ -90,6 +90,14 @@ html[data-theme="dark"] {
     animation: fade-in 0.25s ease-out;
   }
 
+  /* Theme toggle: the new theme expands from the button as a circle, so the
+     default root cross-fade is switched off for that transition only. */
+  html.theme-reveal::view-transition-old(root),
+  html.theme-reveal::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
   @keyframes fade-out {
     from { opacity: 1; }
     to { opacity: 0; }
